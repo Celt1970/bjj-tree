@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BJJ Tree</title>
+<meta name="description" content="Интерактивное дерево решений БЖЖ: Gi и No-Gi, три уровня поясов, работает офлайн.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="BJJ Tree">
+<meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f4;--card:#fff;--ink:#161615;--mute:#5c5c55;--ln:#d9d7cf;--head:#161615;--ok-l:#14805d;--ok-b:#b9e7d5;--ok-t:#0b4733;--no-l:#c23327;--no-b:#f0bdb6;--no-t:#6b1410;
+--stand:#e6e3d8;--stand-t:#161615;--stand-l:#161615;--top:#b9e7d5;--top-t:#0b4733;--top-l:#14805d;--bot:#dcd9f5;--bot-t:#2c2369;--bot-l:#5a50c4;--def:#f6d9c2;--def-t:#6a2e0c;--def-l:#c2571f;--thr:#f0bdb6;--thr-t:#6b1410;--thr-l:#c23327;--win:#dcedc4;--win-t:#27500a;--loss:#f9dada;--loss-t:#791f1f}
+@media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--ink:#f1f0ec;--mute:#adaba3;--ln:#3b3a37;--head:#2a2a28;--ok-l:#4fc49b;--ok-b:#0e4537;--ok-t:#d2f3e6;--no-l:#ef7c70;--no-b:#5e1f1a;--no-t:#fbdcd8;
+--stand:#33322f;--stand-t:#f1f0ec;--stand-l:#adaba3;--top:#0e4537;--top-t:#d2f3e6;--top-l:#4fc49b;--bot:#2f2a66;--bot-t:#e4e2fd;--bot-l:#9a92f0;--def:#54290f;--def-t:#fbe0cc;--def-l:#e58a52;--thr:#5e1f1a;--thr-t:#fbdcd8;--thr-l:#ef7c70;--win:#27470e;--win-t:#dff0c9;--loss:#611c1c;--loss-t:#fbd9d9}}
+*,:before,:after{box-sizing:border-box}*{min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #378add;outline-offset:2px}
+h1:focus{outline:none}
+.app{max-width:560px;margin:0 auto;padding:8px 16px 40px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-bottom:8px}
+.bar button{min-height:44px;display:flex;align-items:center;gap:6px;font-size:15px}
+.bar .r{display:flex;gap:8px;flex:none}
+.chip{border:1px solid var(--ln);border-radius:22px;padding:0 14px}
+.back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1{font-size:28px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+.zone{font-size:14px;color:var(--mute);font-weight:500;margin:20px 0 8px}
+.g-win{background:var(--win);color:var(--win-t)}.g-loss{background:var(--loss);color:var(--loss-t)}
+.pos{border-radius:16px;padding:16px;text-align:center}
+.pos p{margin:2px 0 0;font-size:14px}
+@media(max-width:560px){body.m{background:#161615}}
+.hd{background:#161615;color:#f7f7f4;margin:-8px -16px 0;padding:16px 20px 24px}
+.hd .bar{margin-bottom:16px}.hd .chip{border-color:#8b8b84}.hd h1{font-size:32px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand img{width:40px;height:40px;display:block}
+.band{margin:0 -16px;padding:20px 20px 22px;background:var(--b);color:var(--t)}
+.band h2{display:flex;align-items:center;gap:10px;font-size:17px;line-height:1.2;margin:0 0 12px}
+.band svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.b-stand{--b:var(--stand);--t:var(--stand-t);--l:var(--stand-l)}.b-top{--b:var(--top);--t:var(--top-t);--l:var(--top-l)}.b-bot{--b:var(--bot);--t:var(--bot-t);--l:var(--bot-l)}.b-def{--b:var(--def);--t:var(--def-t);--l:var(--def-l)}.b-thr{--b:var(--thr);--t:var(--thr-t);--l:var(--thr-l)}
+.b-thr{margin-bottom:-40px;padding-bottom:44px}.stn.b-thr{margin-bottom:0;padding-bottom:18px}
+.ps{display:flex;flex-wrap:wrap;gap:8px}
+.p{min-height:44px;padding:8px 15px;border:1.5px solid var(--l);border-radius:24px;font-weight:600;line-height:1.2;text-align:left}
+.p.big{min-height:48px;background:var(--t);border-color:var(--t);color:var(--b);font-size:20px;font-weight:700}
+.p:active,.out:active{opacity:.7}
+.stn{position:relative;background:var(--head);color:#f7f7f4;border-radius:22px;padding:18px 16px 18px 60px}
+.stn h1{font-size:27px;overflow-wrap:break-word}.stn p{margin:2px 0 0;color:#c9c9c2}
+.stn:before{content:"";position:absolute;left:18px;top:24px;width:20px;height:20px;border-radius:50%;border:3px solid #f7f7f4;background:var(--l,#14805d)}
+.lane{position:relative;padding:8px 0 14px 60px}
+.lane:before,.wire:before{content:"";position:absolute;left:26.5px;width:3px;top:0;bottom:0;background:var(--ok-l)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-left:-14px}
+.nav button{min-width:44px;min-height:44px}.nav .ar{font-size:28px;line-height:1}
+.lane h2{font-size:25px;line-height:1.15;margin:2px 0 0;letter-spacing:-.015em;overflow-wrap:break-word}
+.lane p{margin:4px 0 0}.lane p i{font-style:normal;color:var(--mute)}
+.list{display:grid;text-align:left}
+.list button{min-height:46px;padding:8px 0;border-top:1px solid var(--ln);text-align:left}
+.list [aria-current]{font-weight:700}
+.wire{position:relative;height:44px}
+.wire:after{content:"";position:absolute;left:28px;right:calc(50% - 35.5px);top:2px;bottom:0;border:solid var(--no-l);border-width:3px 3px 0 0;border-top-right-radius:20px}
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px}
+.out{position:relative;flex:1;width:100%;min-height:132px;border-radius:20px;padding:20px 14px 14px;text-align:left;display:flex;flex-direction:column;overflow-wrap:break-word;background:var(--no-b);color:var(--no-t)}
+.out.ok{background:var(--ok-b);color:var(--ok-t)}
+.out:first-child:before{content:"";position:absolute;left:19px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:3px solid var(--no-l)}
+.out.ok:first-child:before{border-color:var(--ok-l)}
+.out small{font-size:15px;font-weight:700;line-height:1.25}.out span{font-size:15px;line-height:1.3;margin-bottom:12px}.out b{margin-top:auto;font-size:19px;line-height:1.15;letter-spacing:-.01em}
+@media(max-width:350px){.out b{font-size:16px}}
+.stn,.pos{view-transition-name:pos}
+::view-transition{pointer-events:none}
+::view-transition-group(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:no-preference){
+.lane:before{animation:down .16s linear both;transform-origin:top}.wire:before{animation:down .14s .16s linear both;transform-origin:top}
+.wire:after{animation:branch .24s .16s ease-out both}.out:before{animation:dot .16s .3s ease-out both}
+@keyframes down{from{transform:scaleY(0)}}@keyframes branch{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes dot{from{transform:scale(0)}}}
+.tips{margin:22px 0 0}
+.tips dt{font-size:14px;color:var(--mute);border-top:1px solid var(--ln);padding-top:12px}
+.tips dd{margin:2px 0 12px}
+.vh{margin:0 0 8px;padding-top:12px;border-top:1px solid var(--ln);font-size:14px;font-weight:400;color:var(--mute)}
+.yt{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}
+.th{position:relative;flex:none;width:144px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--ln)}
+.th img{display:block;width:100%;height:100%;object-fit:cover}
+.th svg{position:absolute;inset:0;margin:auto;width:36px;height:36px}
+.vt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.vt small{display:block;overflow-wrap:anywhere;margin-top:4px;font-size:13px;color:var(--mute)}
+.trail{list-style:none;padding:0;margin:24px 0}
+.trail li{padding:10px 0;border-top:1px solid var(--ln)}.trail span{display:block;font-size:14px;color:var(--mute)}
+.main{width:100%;min-height:50px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600}
+dialog{border:0;padding:20px 16px 32px;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+@media(min-width:620px){dialog{margin:auto;border-radius:20px}}
+dialog h2{margin:0;font-size:20px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--ln);border-radius:12px;padding:3px;background:var(--card)}
+.seg button{min-height:46px;padding:4px 6px;border-radius:9px;font-size:14px;line-height:1.2}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+dialog details{border-top:1px solid var(--ln);margin-top:16px}
+dialog summary{min-height:48px;padding:13px 0;font-weight:600;cursor:pointer}
+dialog ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.src{font-size:15px}.src h2{font-size:15px;margin:12px 0 4px}.src a{color:inherit}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<dialog id="set" aria-labelledby="set-h">
+  <div class="bar"><h2 id="set-h"></h2><button type="button" class="chip" id="done"></button></div>
+  <div id="segs"></div>
+  <details><summary id="rules-h"></summary><ul id="rules"></ul></details>
+  <details><summary id="src-h"></summary>
+<div class="src" data-m="nogi" data-l="ru" hidden>
+  <div>
+    <h2>Откуда цифры No-Gi</h2>
+    <p style="margin:0">Счёт — по чемпионатам мира ADCC 2022 и 2024, взрослые мужчины. Например, «15 из 62» значит 15 из 62 тейкдаунов турнира. Это элита, поэтому смотрите на частоту как на подсказку, что работает, а не как на шанс успеха. Очки — по правилам ADCC: тейкдаун и свип +2, проход +3, маунт +2, спина +3.</p>
+  </div>
+  <div>
+    <h2>Источники</h2>
+    <ul>
+      <li><a href="https://bjjheroes.com/?p=13985">BJJ Heroes: статистика ADCC 2024</a></li>
+      <li><a href="https://digitsu.com/events/2022-adcc-world-championship">Digitsu: ADCC 2022, сдачи</a></li>
+      <li><a href="https://savagezen.substack.com/p/learning-is-more-fun-than-doing">Savage Zen: проходы и тейкдауны ADCC 2022–2024</a></li>
+      <li><a href="https://thegrapplingconjecture.blogspot.com/2025/01/the-year-in-nogi-grappling-2024-pt2.html">Grappling Conjecture: no-gi 2024, тейкдауны и свипы</a></li>
+      <li><a href="https://gymdesk.com/blog/ibjjf-rule-changes-2027">Изменения правил IBJJF 2027</a></li>
+    </ul>
+  </div>
+</div>
+<div class="src" data-m="gi" data-l="ru">
+  <div>
+    <h2>Как читать проценты</h2>
+    <p style="margin:0">У проходов и свипов — доля успешных попыток у белых и синих поясов. У сабмишенов из гарда — доля среди всех попыток сдач. Цифры — ориентир: исследование охватывает 140 боёв, разметку делал один человек.</p>
+  </div>
+  <div>
+    <h2>Источники</h2>
+    <ul>
+      <li><a href="https://core.ac.uk/download/200749623.pdf">Williams и др., 2019: техники белых и синих поясов в Gi</a></li>
+      <li><a href="https://ibjjf.com/news/2023-world-championships-submission-breakdown">IBJJF: сдачи на чемпионате мира 2023</a></li>
+      <li><a href="https://bjjheroes.com/?p=6728">BJJ Heroes: тейкдауны и свипы на ЧМ 2016</a></li>
+      <li><a href="https://bjjheroes.com/?p=11137">BJJ Heroes: статистика проходов гарда</a></li>
+      <li><a href="https://gymdesk.com/blog/ibjjf-rule-changes-2027">Изменения правил IBJJF 2027</a></li>
+    </ul>
+  </div>
+</div>
+<div class="src" data-m="nogi" data-l="en" hidden>
+  <div>
+    <h2>Where the no-gi numbers come from</h2>
+    <p style="margin:0">Counts are from the ADCC World Championships 2022 and 2024, adult men. For example, “15 of 62” means 15 of the event’s 62 takedowns. This is the elite level, so read frequency as a hint of what works, not as your odds. Points follow ADCC rules: takedown and sweep +2, pass +3, mount +2, back +3.</p>
+  </div>
+  <div>
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://bjjheroes.com/?p=13985">BJJ Heroes: ADCC 2024 statistics</a></li>
+      <li><a href="https://digitsu.com/events/2022-adcc-world-championship">Digitsu: ADCC 2022 submissions</a></li>
+      <li><a href="https://savagezen.substack.com/p/learning-is-more-fun-than-doing">Savage Zen: ADCC 2022–2024 passes and takedowns</a></li>
+      <li><a href="https://thegrapplingconjecture.blogspot.com/2025/01/the-year-in-nogi-grappling-2024-pt2.html">Grappling Conjecture: no-gi 2024 takedowns and sweeps</a></li>
+      <li><a href="https://gymdesk.com/blog/ibjjf-rule-changes-2027">IBJJF rule changes for 2027</a></li>
+    </ul>
+  </div>
+</div>
+<div class="src" data-m="gi" data-l="en" hidden>
+  <div>
+    <h2>How to read the percentages</h2>
+    <p style="margin:0">For passes and sweeps, it is the share of attempts that succeeded at white and blue belt. For submissions from guard, it is the share of all submission attempts. Treat them as a guide: the study covers 140 matches coded by one person.</p>
+  </div>
+  <div>
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://core.ac.uk/download/200749623.pdf">Williams et al., 2019: technique use at white and blue belt in the gi</a></li>
+      <li><a href="https://ibjjf.com/news/2023-world-championships-submission-breakdown">IBJJF: 2023 World Championship submissions</a></li>
+      <li><a href="https://bjjheroes.com/?p=6728">BJJ Heroes: takedowns and sweeps at the 2016 Worlds</a></li>
+      <li><a href="https://bjjheroes.com/?p=11137">BJJ Heroes: guard pass statistics</a></li>
+      <li><a href="https://gymdesk.com/blog/ibjjf-rule-changes-2027">IBJJF rule changes for 2027</a></li>
+    </ul>
+  </div>
+</div>
+  </details>
+</dialog>
+<script>
+{
+const GI={
+stand:{g:'stand',ru:'Стойка',en:'Standing',a:[
+['Проход в две ноги','Double leg','лучше всего — когда он садится в гард',['side_top','сверху +2 (сайд 31%)'],['turtle_bot','он сделал спрол']],
+['Проход в одну ногу','Single leg','после collar drag; чаще у синих',['guard_top','сверху +2, его гард'],['stand','вытащил ногу']],
+['Подсечка','Foot sweep','успех 85–88%',['side_top','сверху +2'],['stand','устоял']],
+['Затянуть в гард','Guard pull','успех 94%; сесть, не прыгать',['cg_bot','гард снизу'],['side_bot','обошёл ноги']],
+['Спрол на его проход','Sprawl','бёдра назад, вес на него',['turtle_top','он в черепахе'],['side_bot','перевёл, ~30%']],
+['Гильотина на его проход','Guillotine','на double leg, голова снаружи',['win','сдача'],['side_bot','вырвал голову']]]},
+guard_top:{g:'top',ru:'Его закрытый гард',en:'Closed guard (top)',a:[
+['Встать и раскрыть гард','Stand and open','спина прямая, руки на бёдрах',['open_top','ноги раскрыты'],['guard_top','сломал осанку']]]},
+open_top:{g:'top',ru:'Открытый гард',en:'Open guard (top)',a:[
+['Проход через колено','Knee slice','белые 81% · синие 69%',['side_top','прошёл +3'],['half_top','вернул полугард']],
+['Колено-пин','Knee pin','белые 100% · синие 70%',['side_top','прошёл +3'],['open_top','выдавил колено']],
+['Торреадор','Bullfighter (toreando)','белые 82% · синие 89%',['side_top','прошёл +3'],['open_top','вернул ноги']]]},
+half_top:{g:'top',ru:'Полугард сверху',en:'Half guard (top)',a:[
+['Кроссфейс и через колено','Crossface + knee slice','не дать андерхук',['side_top','прошёл +3'],['open_top','раскрылся']]]},
+side_top:{g:'top',ru:'Сайд-контроль +3',en:'Side control (top)',a:[
+['Переход в маунт','Mount transition','+4 после 3 секунд',['mount_top','маунт +4'],['half_top','поймал ногу']],
+['Колено на живот','Knee on belly','+2; толкает колено — маунт',['mount_top','толкнул колено'],['side_top','ушёл бедром']],
+['Кимура','Kimura','каждая пятая кимура — из сайда',['win','сдача'],['turtle_top','отвернулся']]]},
+mount_top:{g:'top',ru:'Маунт +4',en:'Mount',a:[
+['Удушение воротом','Cross collar choke','основа игры Роджера Грейси',['win','сдача'],['mount_elbows','закрыл шею локтями']],
+['Забрать спину','Take the back','когда он поворачивается на бок',['back_top','спина +4'],['half_top','вернул полугард']]]},
+mount_elbows:{g:'top',ru:'Маунт: закрыл шею',en:'Mount: elbows up',a:[
+['Рычаг локтя','Armbar','2-я по частоте сдача на ЧМ',['win','сдача'],['cg_bot','выдернул руку']]]},
+back_top:{g:'top',ru:'Спина +4',en:'Back control',a:[
+['Удушение сзади','Rear choke · bow and arrow','успех 75% у белых и синих',['win','сдача'],['mount_top','лёг лопатками']]]},
+turtle_top:{g:'top',ru:'Он в черепахе',en:'Opponent turtled',a:[
+['Забрать спину','Take the back','seatbelt и крючки',['back_top','спина +4'],['side_top','перекатился']]]},
+cg_bot:{g:'bot',ru:'Закрытый гард снизу',en:'Closed guard (bottom)',a:[
+['Сломать осанку','Break posture','ворот на себя, колени к груди',['cg_broken','наклонился'],['cg_upright','сидит прямо']],
+['Арм-драг на спину','Arm drag to back','успех 60%',['back_top','спина +4'],['cg_bot','выдернул руку']]]},
+cg_broken:{g:'bot',ru:'Осанка сломана',en:'Posture broken',a:[
+['Рычаг локтя','Armbar','34% всех попыток сдач',['win','сдача'],['one_arm','выдернул руку']],
+['Удушение воротом','Cross collar choke','12% попыток',['win','сдача'],['cg_upright','выпрямился']]]},
+one_arm:{g:'bot',ru:'Одна рука внутри',en:'One arm in, one out',a:[
+['Треугольник','Triangle','21% попыток, успех 22%',['win','сдача'],['cg_upright','встал в осанку']]]},
+cg_upright:{g:'bot',ru:'Сидит прямо',en:'Upright posture',a:[
+['Ножницы','Scissor sweep','успех 55%',['mount_top','свип +2'],['cg_bot','удержал базу']],
+['Хип-бамп','Hip bump (sit-up sweep)','успех 38%',['mount_top','свип +2'],['posted','упёр руку в мат']]]},
+posted:{g:'bot',ru:'Упёр руку в мат',en:'Hand posted',a:[
+['Кимура','Kimura','8% попыток сдач',['win','сдача'],['cg_broken','выдернул и наклонился']]]},
+side_bot:{g:'def',ru:'Сайд снизу',en:'Side control (bottom)',a:[
+['Рамки, креветка, гард','Frames, shrimp, recover','колено между вами',['cg_bot','гард восстановлен'],['mount_bot','сел в маунт']],
+['Андерхук, на колени','Underhook to knees','дальше single leg',['stand','вышел в стойку'],['turtle_bot','прижал']]]},
+mount_bot:{g:'def',ru:'Маунт снизу',en:'Mount (bottom)',a:[
+['Апа','Upa · bridge and roll','когда он сидит высоко',['guard_top','перекатил'],['mount_bot','упёрся широко']],
+['Локоть–колено','Elbow-knee escape','когда он упёрся широко',['cg_bot','вернул гард'],['back_bot','забрал спину']]]},
+back_bot:{g:'def',ru:'Он на спине',en:'Back (defending)',a:[
+['Защита шеи, сброс крючка','Hand fight, escape hips','лопатками на мат к нижнему крючку',['guard_top','развернулся'],['loss','удушение сзади']]]},
+turtle_bot:{g:'def',ru:'Черепаха снизу',en:'Turtle (bottom)',a:[
+['Встать','Stand up','выдернуть руки, встать',['stand','снова стойка'],['back_bot','дал крючки']],
+['Перекат в гард','Roll to guard','плечо через мат',['cg_bot','гард снизу'],['side_bot','прижал']]]},
+win:{g:'win',ru:'Победа сдачей',en:'Submission win',a:[]},
+loss:{g:'loss',ru:'Сдался',en:'Tapped',a:[]}};
+
+const NG={
+stand:{g:'stand',ru:'Стойка',en:'Standing · no-gi',a:[
+['Проход в одну ногу','Single leg','№1 тейкдаун ADCC 2024: 15 из 62',['open_top','сверху +2'],['front_bot','спрол, фронт-хэдлок']],
+['Проход в две ноги','Double leg','13 из 62; голову держать снаружи',['half_top','сверху +2'],['front_bot','спрол, угроза гильотины']],
+['Бодилок','Body lock','падаете грудь к груди, мало скрамблов',['half_top','сверху +2, прижат'],['stand','разорвал замок']],
+['Снэп-даун','Snap down','топ-5 тейкдаунов no-gi 2024',['front_top','фронт-хэдлок сверху'],['stand','поднял голову']],
+['Сесть в гард','Sit to guard','ADCC 2024: 63 затягивания у мужчин',['seated_bot','сидячий гард'],['side_bot','обошёл ноги']],
+['Спрол на его проход','Sprawl','бёдра назад, голова и плечи на нём',['front_top','фронт-хэдлок сверху'],['half_bot','перевёл, ты в полугарде']],
+['Гильотина на его проход','Guillotine (arm-in)','так Кайнан Дуарте выиграл абсолют ADCC 2024',['win','сдача'],['side_bot','вырвал голову']]]},
+front_top:{g:'top',ru:'Фронт-хэдлок сверху',en:'Front headlock (top)',a:[
+['Гильотина','Guillotine','удушения — 65% сдач ADCC 2024',['win','сдача'],['seated_bot','упал в гард, ты снизу']],
+['Дарс','D\'Arce choke','рука под его шеей и подмышкой',['win','сдача'],['front_top','вытащил руку']],
+['Обход за спину','Go-behind','13 из 43 заборов спины — в скрамблах после тейкдауна',['back_top','спина +3'],['stand','встал']]]},
+open_top:{g:'top',ru:'Открытый гард сверху',en:'Open guard (top)',a:[
+['Бодилок-проход','Body lock pass','30% проходов ADCC 2022–2024',['side_top','прошёл +3'],['half_top','поймал ногу']],
+['Связать ноги, через колено','Leg pin, knee cut','все проходы ADCC 2024 — грудь к груди',['side_top','прошёл +3'],['half_top','вернул полугард']]]},
+half_top:{g:'top',ru:'Полугард сверху',en:'Half guard (top)',a:[
+['Кроссфейс, андерхук, выдавить колено','Half guard pass','44% проходов ADCC 2022–2024',['side_top','прошёл +3'],['stand','вышел на андерхук, встал']],
+['Удушение рукой','Arm triangle','им Виейра прошла гард в финале ADCC 2024',['win','сдача'],['mount_top','ушёл — забирай маунт']]]},
+side_top:{g:'top',ru:'Сайд-контроль +3',en:'Side control (top)',a:[
+['Переход в маунт','Mount transition','после проходов в ADCC 2024 — 17 маунтов',['mount_top','маунт +2'],['half_top','поймал ногу']],
+['Спина на развороте','Back take as he turns','17 заборов спины в ADCC 2024 — при проходе',['back_top','спина +3'],['side_top','лёг обратно']],
+['Кимура','Kimura','рука на мате, локоть открыт',['win','сдача'],['turtle_top','отвернулся']]]},
+mount_top:{g:'top',ru:'Маунт',en:'Mount',a:[
+['Удушение рукой','Arm triangle','удушения — 65% сдач ADCC 2024',['win','сдача'],['mount_top','вытащил голову']],
+['Рычаг локтя','Armbar','№2 в ADCC 2022: 7 сдач',['win','сдача'],['seated_bot','выдернул руку, ты снизу']],
+['Забрать спину','Take the back','когда он поворачивается на бок',['back_top','спина +3'],['half_top','вернул полугард']]]},
+back_top:{g:'top',ru:'Спина',en:'Back control',a:[
+['Удушение сзади','Rear naked choke','№1 в ADCC 2022: 9 сдач',['win','сдача'],['back_top','защищает шею — смени руку']],
+['Боди-трайэнгл','Body triangle','держит спину, когда крючки слетают',['back_top','контроль спины'],['mount_top','выкрутился — маунт']]]},
+turtle_top:{g:'top',ru:'Он в черепахе',en:'Opponent turtled',a:[
+['Ремень и крючки','Seatbelt, hooks in','самый прямой путь к спине',['back_top','спина +3'],['front_top','сел — фронт-хэдлок']]]},
+seated_bot:{g:'bot',ru:'Сидячий гард / баттерфляй',en:'Seated · butterfly guard',a:[
+['Подъём в борьбу','Wrestle-up','15 из 31 свипа ADCC 2024',['open_top','сверху +2'],['front_bot','спролил']],
+['Свип баттерфляй-крюком','Butterfly hook sweep','2 из 31 свипа',['open_top','сверху +2'],['seated_bot','упёрся']],
+['Гильотина','Guillotine','когда он ныряет головой',['win','сдача'],['side_bot','прошёл']],
+['Прямой футлок','Straight ankle lock','ноги — 22% сдач ADCC 2024; у белых с 2027 запрещён',['win','сдача'],['side_bot','вытащил ногу, прошёл']]]},
+cg_nogi:{g:'bot',ru:'Закрытый гард',en:'Closed guard · no-gi',a:[
+['Треугольник','Triangle','так Бодони сдал Диниза на ADCC 2022',['win','сдача'],['seated_bot','раскрыл ноги']],
+['Арм-драг на спину','Arm drag to back','9 из 43 заборов спины — из гарда',['back_top','спина +3'],['seated_bot','встал']],
+['Кимура','Kimura','рука на мате',['win','сдача'],['cg_nogi','сцепил руки']]]},
+front_bot:{g:'def',ru:'Фронт-хэдлок снизу',en:'Front headlock (bottom)',a:[
+['Убрать руки с шеи и встать','Clear neck, stand up','руки к шее, голова вверх',['stand','снова стойка'],['back_bot','обошёл за спину']],
+['Сесть в гард','Sit to guard','бёдра под себя, руки на шее',['cg_nogi','закрытый гард'],['loss','гильотина']]]},
+half_bot:{g:'def',ru:'Полугард снизу',en:'Half guard (bottom)',a:[
+['Андерхук и подъём','Underhook, come up','свип из полугарда — топ-5 в no-gi 2024',['open_top','сверху +2'],['side_bot','кроссфейс']],
+['Вернуть баттерфляй','Recover butterfly','колено между вами',['seated_bot','сидячий гард'],['side_bot','прижал']]]},
+side_bot:{g:'def',ru:'Сайд снизу',en:'Side control (bottom)',a:[
+['Рамки, креветка, гард','Frames, shrimp, recover','колено между вами',['half_bot','полугард'],['mount_bot','сел в маунт']],
+['Андерхук, на колени','Underhook to knees','дальше single leg',['stand','вышел в стойку'],['turtle_bot','прижал']]]},
+mount_bot:{g:'def',ru:'Маунт снизу',en:'Mount (bottom)',a:[
+['Апа','Upa · bridge and roll','когда он сидит высоко',['open_top','перекатил, ты в его гарде'],['mount_bot','упёрся широко']],
+['Локоть–колено','Elbow-knee escape','когда он упёрся широко',['half_bot','полугард'],['back_bot','забрал спину']]]},
+back_bot:{g:'def',ru:'Он на спине',en:'Back (defending)',a:[
+['Убрать руки с шеи, уйти бёдрами','Hand fight, escape hips','лопатками на мат к нижнему крючку',['half_bot','развернулся'],['loss','удушение сзади']]]},
+turtle_bot:{g:'def',ru:'Черепаха снизу',en:'Turtle (bottom)',a:[
+['Встать','Stand up','руки к шее, встать',['stand','снова стойка'],['back_bot','дал крючки']],
+['Перекат в гард','Roll to guard','плечо через мат',['seated_bot','сидячий гард'],['front_bot','фронт-хэдлок']]]},
+win:{g:'win',ru:'Победа сдачей',en:'Submission win',a:[]},
+loss:{g:'loss',ru:'Сдался',en:'Tapped',a:[]}};
+
+const VID={gi:{
+'stand:0':'e9Z6AKhMyKk','stand:1':'kjHubvSXTZE','stand:2':'HBxQUdLRQ9k','stand:3':'JDJYWBbzspQ','stand:4':'RYj2CCqgyxo','stand:5':'MF3bij9rMqM',
+'guard_top:0':'3B0w4zb51Mk','open_top:0':'NDdhgV3N-AQ','open_top:1':'BMI1oe0De84','open_top:2':'HIaBux3w-Qg','half_top:0':'rL6lzwo0W8U',
+'side_top:0':'mv9RWzQiDVw','side_top:1':'1Kfn0FA5hHo','side_top:2':'bOFdBUif0nA','mount_top:0':'8wLWTw8G0c0','mount_top:1':'ZCHtmfwlr9k',
+'mount_elbows:0':'6W5eTSsM6EY','back_top:0':'X5JIZ_gscPI','turtle_top:0':'6ns9XP2BsjQ','cg_bot:0':'KJ5zWkGROM0','cg_bot:1':'nnzXF5xntE0',
+'cg_broken:0':'ncWSVEKII9s','cg_broken:1':'uuyiUxsyywM','one_arm:0':'RAtNCivi9bE','cg_upright:0':'zXM-s4SeA9Y','cg_upright:1':'7KZ9FXvJjU0',
+'posted:0':'pmt3bxNp5EM','side_bot:0':'GFyuu8sAUtg','side_bot:1':'v7kmKKtBIpg','mount_bot:0':'y5ng5xBkJmM','mount_bot:1':'RvVX2kSTd8g',
+'back_bot:0':'h2VYrm85l9A','turtle_bot:0':'Hto8vSvnry0','turtle_bot:1':'pECdTgdqyjc'},
+nogi:{
+'stand:0':'XW5zoTBIhWc','stand:1':'Bm6tVyJuErM','stand:2':'0eenbWwyjOA','stand:3':'qHTPNwhdBy8','stand:4':'TtJd4DusuyA','stand:5':'RYj2CCqgyxo','stand:6':'4QlF2kk1JBY',
+'front_top:0':'mCItPpw82nw','front_top:1':'Pc2yhqtRxJA','front_top:2':'54fpGBPYMRA','open_top:0':'YEO21xIVZm4','open_top:1':'NDdhgV3N-AQ',
+'half_top:0':'rL6lzwo0W8U','half_top:1':'Jfxq7bqE7uU','side_top:0':'5CrvOQXSxsU','side_top:1':'Roy3a7ovMn0','side_top:2':'bOFdBUif0nA',
+'mount_top:0':'Xyxua5-0Y-c','mount_top:1':'6W5eTSsM6EY','mount_top:2':'ZCHtmfwlr9k','back_top:0':'oYDe-hrazL8','back_top:1':'XBSMjcF5V-Y',
+'turtle_top:0':'6ns9XP2BsjQ','seated_bot:0':'TUnCBOrU_Ew','seated_bot:1':'cXvIyuSMqLM','seated_bot:2':'4QlF2kk1JBY','seated_bot:3':'1B_clvKva6Q',
+'cg_nogi:0':'9pjdpFCr4UI','cg_nogi:1':'nnzXF5xntE0','cg_nogi:2':'pmt3bxNp5EM','front_bot:0':'yRBifx2FEwA','front_bot:1':'yRBifx2FEwA',
+'half_bot:0':'PFXfEBMwV1c','half_bot:1':'HL1n6tO66_M','side_bot:0':'c6w0TBntCUo','side_bot:1':'v7kmKKtBIpg','mount_bot:0':'y5ng5xBkJmM','mount_bot:1':'RvVX2kSTd8g',
+'back_bot:0':'n88po6vgbwI','turtle_bot:0':'Hto8vSvnry0','turtle_bot:1':'pECdTgdqyjc'}};
+const FX={gi:{
+'stand:0':['Дёрни ворот вниз — он выпрямляется и тянет вверх','ныряй в две ноги','подсечка или single leg'],
+'stand:1':['Тяни ворот в сторону (collar drag) — он отклоняется назад','ныряй в одну ногу','double leg, если он стоит ровно'],
+'stand:2':['Толкни его назад — он давит вперёд и шагает','подсекай шагающую ногу','single leg на поставленную ногу'],
+'stand:3':['Покажи проход в ноги — он опускает центр','садись в гард','открытый гард с захватом рукава'],
+'stand:4':[null,null,'гильотина, если голова снаружи'],
+'stand:5':[null,null,'спрол и фронт-хэдлок'],
+'guard_top:0':[null,null,'раскрыть гард с колен: колено в копчик'],
+'open_top:0':['Покажи торреадор в одну сторону — он поворачивает ноги туда','режь коленом в другую','торреадор'],
+'open_top:1':['Покажи обход ног — он тянется ногами следом','прижми колено и проходи','через колено'],
+'open_top:2':['Покажи проход через колено — он закрывает колено','торреадор в другую сторону','через колено'],
+'half_top:0':['Покажи переход в маунт — он поднимает ногу выше','выдави колено и проходи','раскрыть полугард, затем торреадор'],
+'side_top:0':['Атакуй дальнюю руку — он защищает её','перекинь колено в маунт','колено на живот'],
+'side_top:1':['Покажи маунт — он закрывается коленями','колено на живот','маунт, когда он толкает колено'],
+'side_top:2':['Покажи маунт — он толкает тебя рукой','лови кимуру','армбар, если рука прямая'],
+'mount_top:0':['Покажи армбар — он прижимает локти','вставляй вторую руку в ворот','армбар, когда он толкает'],
+'mount_top:1':['Покажи удушение воротом — он поворачивается боком','забирай спину','армбар'],
+'mount_elbows:0':['Атакуй ворот — он поднимает локти','армбар','удушение воротом, когда опустит локти'],
+'back_top:0':['Покажи удушение одной рукой — он защищает эту сторону','бери лацкан: лук и стрела','армбар со спины, если обе руки у шеи'],
+'turtle_top:0':['Покажи удушение через ворот — он закрывает шею','вставляй крючки','удушение через ворот (clock choke)'],
+'cg_bot:0':['Оттолкни его ногами — он давит вперёд','тяни ворот, колени к груди','захват рукава, открытый гард'],
+'cg_bot:1':['Покажи захват ворота — он отдёргивает руку','арм-драг','армбар или ножницы'],
+'cg_broken:0':['Покажи удушение воротом — он закрывает шею руками','армбар','треугольник, если вытащил одну руку'],
+'cg_broken:1':['Покажи армбар — он прячет руки','глубокий захват ворота','армбар'],
+'one_arm:0':['Покажи армбар — он вытаскивает руку','треугольник','омоплата, если он встаёт'],
+'cg_upright:0':['Потяни его на себя — он отклоняется назад','ножницы','хип-бамп'],
+'cg_upright:1':['Покажи ножницы — он давит вперёд','хип-бамп','кимура, если упёр руку'],
+'posted:0':['Покажи хип-бамп — он упирается рукой','кимура','гильотина, если наклонился'],
+'side_bot:0':['Мост в одну сторону — он давит туда','креветка в другую','андерхук и на колени'],
+'side_bot:1':['Покажи креветку — он идёт за бёдрами','ныряй под руку и на колени','рамки и возврат гарда'],
+'mount_bot:0':['Покажи локоть–колено — он смещает вес','апа в другую сторону','локоть–колено'],
+'mount_bot:1':['Покажи апу — он упирается широко','локоть–колено','апа'],
+'back_bot:0':['Покажи уход в одну сторону — он смещается за тобой','лопатками на мат к нижнему крючку','сбрось нижний крючок, разворот в полугард'],
+'turtle_bot:0':['Покажи перекат — он идёт за перекатом','вставай','перекат в гард'],
+'turtle_bot:1':['Покажи вставание — он тянет назад','перекатись в гард','встать']},
+nogi:{
+'stand:0':['Арм-драг или захват 2-на-1 — он тянет руку назад','ныряй в одну ногу','double leg, если он стоит ровно'],
+'stand:1':['Снэп за голову — он поднимает голову','проход в две ноги','single leg'],
+'stand:2':['Арм-драг — он разворачивается к тебе','замок за корпус','single leg'],
+'stand:3':['Покажи проход в ноги — он опускает руки и корпус','снэп-даун','гильотина из фронт-хэдлока'],
+'stand:4':['Покажи проход в ноги — он спролит','садись в баттерфляй','затянуть в полугард'],
+'stand:5':[null,null,'гильотина'],
+'stand:6':[null,null,'спрол и фронт-хэдлок'],
+'front_top:0':['Покажи обход за спину — он поворачивает голову','гильотина','дарс'],
+'front_top:1':['Покажи гильотину — он прячет голову в другую сторону','дарс','обход за спину'],
+'front_top:2':['Покажи гильотину — он тянет голову назад','обход за спину','гильотина'],
+'open_top:0':['Покажи обход ног — он поднимает ноги','прыгай в бодилок','связать ноги, через колено'],
+'open_top:1':['Покажи бодилок — он зажимает бёдра','режь коленом','бодилок-проход'],
+'half_top:0':['Покажи удушение рукой — он защищает шею','выдави колено и проходи','удушение рукой'],
+'half_top:1':['Покажи проход — он толкает голову','удушение рукой','проход из полугарда'],
+'side_top:0':['Покажи кимуру — он прячет руку','маунт','спина на развороте'],
+'side_top:1':['Покажи маунт — он отворачивается','крючки, спина','маунт'],
+'side_top:2':['Покажи маунт — он толкает рукой','кимура','удушение рукой'],
+'mount_top:0':['Покажи армбар — он прячет руки','удушение рукой','армбар'],
+'mount_top:1':['Покажи удушение рукой — он толкает ладонями','армбар','удушение рукой'],
+'mount_top:2':['Покажи армбар — он поворачивается боком','забирай спину','армбар'],
+'back_top:0':['Покажи удушение с одной стороны — он защищает её','смени руку','боди-трайэнгл и снова'],
+'back_top:1':[null,null,'крючки'],
+'turtle_top:0':['Покажи удушение — он закрывает шею','ремень и крючки','фронт-хэдлок'],
+'seated_bot:0':['Покажи свип крюком — он садится назад','поднимайся в single leg','свип баттерфляй-крюком'],
+'seated_bot:1':['Покажи подъём в ногу — он давит вперёд','свип крюком','подъём в борьбу'],
+'seated_bot:2':['Покажи подъём — он ныряет головой','гильотина','подъём в борьбу'],
+'seated_bot:3':['Покажи свип баттерфляй — он встаёт','заходи в ноги','подъём в борьбу'],
+'cg_nogi:0':['Покажи кимуру — он вытаскивает руку','треугольник','кимура'],
+'cg_nogi:1':['Покажи кимуру — он тянет руку к себе','арм-драг','треугольник'],
+'cg_nogi:2':['Покажи хип-бамп — он упирается рукой','кимура','гильотина'],
+'front_bot:0':[null,null,'сесть в гард'],
+'front_bot:1':[null,null,'встать'],
+'half_bot:0':['Покажи возврат баттерфляя — он давит','андерхук и подъём','вернуть баттерфляй'],
+'half_bot:1':[null,null,'андерхук и подъём'],
+'side_bot:0':['Мост в одну сторону — он давит туда','креветка в другую','андерхук и на колени'],
+'side_bot:1':['Покажи креветку — он идёт за бёдрами','андерхук и на колени','рамки и полугард'],
+'mount_bot:0':['Покажи локоть–колено — он смещает вес','апа в другую сторону','локоть–колено'],
+'mount_bot:1':['Покажи апу — он упирается широко','локоть–колено','апа'],
+'back_bot:0':[null,null,'сбрось нижний крючок, разворот в полугард'],
+'turtle_bot:0':['Покажи перекат — он идёт за перекатом','вставай','перекат в гард'],
+'turtle_bot:1':['Покажи вставание — он тянет назад','перекатись в гард','встать']}};
+const EN={"gi": {"stand:0": ["best when he sits to guard", "top +2 (side control 31%)", "he sprawled", "Pull his collar down — he straightens up and pulls back", "shoot the double leg", "foot sweep or single leg"], "stand:1": ["after a collar drag; more common at blue belt", "top +2, in his guard", "he freed his leg", "Drag his collar to the side — he leans back", "shoot the single leg", "double leg if he stands square"], "stand:2": ["85–88% success", "top +2", "he stayed up", "Push him back — he drives forward and steps", "sweep the stepping foot", "single leg on the planted leg"], "stand:3": ["94% success; sit, don't jump", "closed guard bottom", "he walked around your legs", "Fake a shot — he lowers his hips", "sit to guard", "open guard with a sleeve grip"], "stand:4": ["hips back, weight on him", "he turtled", "he scored, ~30%", null, null, "guillotine if his head is outside"], "stand:5": ["on his double leg, head outside", "submission", "he pulled his head out", null, null, "sprawl and front headlock"], "guard_top:0": ["back straight, hands on his hips", "legs opened", "he broke your posture", null, null, "open the guard on your knees: knee to the tailbone"], "open_top:0": ["white 81% · blue 69%", "passed +3", "he recovered half guard", "Fake the toreando one way — he turns his legs there", "knee slice the other way", "toreando"], "open_top:1": ["white 100% · blue 70%", "passed +3", "he pushed the knee out", "Fake going around the legs — he reaches with his legs", "pin the knee and pass", "knee slice"], "open_top:2": ["white 82% · blue 89%", "passed +3", "he recovered his legs", "Fake the knee slice — he blocks the knee", "toreando the other way", "knee slice"], "half_top:0": ["deny the underhook", "passed +3", "he opened up", "Fake the mount — he lifts his leg higher", "pry the knee out and pass", "open the half guard, then toreando"], "side_top:0": ["+4 after 3 seconds", "mount +4", "he caught a leg", "Attack the far arm — he defends it", "step the knee over to mount", "knee on belly"], "side_top:1": ["+2; when he pushes the knee — mount", "he pushed the knee", "he hip-escaped", "Fake the mount — he blocks with his knees", "knee on belly", "mount when he pushes the knee"], "side_top:2": ["one in five kimuras comes from side control", "submission", "he turned away", "Fake the mount — he pushes you with his arm", "catch the kimura", "armbar if the arm is straight"], "mount_top:0": ["core of Roger Gracie's game", "submission", "he covered his neck with his elbows", "Fake the armbar — he pins his elbows", "feed the second hand into the collar", "armbar when he pushes"], "mount_top:1": ["when he turns to his side", "back +4", "he recovered half guard", "Fake the collar choke — he turns sideways", "take the back", "armbar"], "mount_elbows:0": ["2nd most common finish at Worlds", "submission", "he pulled the arm out — you are on bottom", "Attack the collar — he lifts his elbows", "armbar", "collar choke when he lowers his elbows"], "back_top:0": ["75% success at white and blue belt", "submission", "he got his shoulders to the mat", "Fake a one-arm choke — he defends that side", "grab the lapel: bow and arrow", "armbar from the back if both hands guard the neck"], "turtle_top:0": ["seatbelt and hooks", "back +4", "he rolled", "Fake a collar choke — he covers his neck", "put the hooks in", "clock choke"], "cg_bot:0": ["pull the collar, knees to chest", "he leaned in", "he sits upright", "Push him away with your legs — he drives forward", "pull the collar, knees to chest", "sleeve grip, open guard"], "cg_bot:1": ["60% success", "back +4", "he pulled the arm out", "Fake a collar grip — he pulls his arm back", "arm drag", "armbar or scissor sweep"], "cg_broken:0": ["34% of all submission attempts", "submission", "he pulled one arm out", "Fake the collar choke — he covers his neck", "armbar", "triangle if one arm came out"], "cg_broken:1": ["12% of attempts", "submission", "he straightened up", "Fake the armbar — he hides his arms", "deep collar grip", "armbar"], "one_arm:0": ["21% of attempts, 22% success", "submission", "he postured up", "Fake the armbar — he pulls the arm out", "triangle", "omoplata if he stands"], "cg_upright:0": ["55% success", "sweep +2", "he kept his base", "Pull him toward you — he leans back", "scissor sweep", "hip bump"], "cg_upright:1": ["38% success", "sweep +2", "he posted a hand on the mat", "Fake the scissor sweep — he drives forward", "hip bump", "kimura if he posts"], "posted:0": ["8% of submission attempts", "submission", "he pulled out and leaned in", "Fake the hip bump — he posts a hand", "kimura", "guillotine if he leans in"], "side_bot:0": ["knee between you", "guard recovered", "he took mount", "Bridge one way — he drives there", "shrimp the other way", "underhook to knees"], "side_bot:1": ["then a single leg", "back to standing", "he flattened you", "Fake the shrimp — he follows your hips", "underhook and come up to your knees", "frames and guard recovery"], "mount_bot:0": ["when he sits high", "rolled him into his guard", "he based wide", "Fake the elbow-knee — he shifts his weight", "upa the other way", "elbow-knee"], "mount_bot:1": ["when he bases wide", "guard recovered", "he took the back", "Fake the upa — he bases wide", "elbow-knee escape", "upa"], "back_bot:0": ["shoulders to the mat toward the bottom hook", "turned in", "rear choke — tapped", "Fake escaping one way — he follows", "shoulders to the mat toward the bottom hook", "clear the bottom hook, turn into half guard"], "turtle_bot:0": ["clear the hands, stand up", "back to standing", "he got his hooks in", "Fake the roll — he follows it", "stand up", "roll to guard"], "turtle_bot:1": ["shoulder across the mat", "closed guard", "he flattened you", "Fake standing up — he pulls you back", "roll to guard", "stand up"]}, "nogi": {"stand:0": ["#1 takedown at ADCC 2024: 15 of 62", "top +2", "sprawl, front headlock", "Arm drag or 2-on-1 — he pulls his arm back", "shoot the single leg", "double leg if he stands square"], "stand:1": ["13 of 62; keep your head outside", "top +2", "sprawl, guillotine danger", "Snap his head — he lifts it", "shoot the double leg", "single leg"], "stand:2": ["chest-to-chest landing, few scrambles", "top +2, pinned", "he broke the grip", "Arm drag — he turns toward you", "lock around the body", "single leg"], "stand:3": ["top-5 no-gi takedown in 2024", "front headlock on top", "he lifted his head", "Fake a shot — he drops his hands and hips", "snap down", "guillotine from front headlock"], "stand:4": ["ADCC 2024: 63 guard pulls (men)", "seated guard", "he walked around your legs", "Fake a shot — he sprawls", "sit to butterfly", "pull half guard"], "stand:5": ["hips back, head and shoulders on him", "front headlock on top", "he scored — you are in half guard", null, null, "guillotine"], "stand:6": ["how Kaynan Duarte won the ADCC 2024 absolute", "submission", "he pulled his head out", null, null, "sprawl and front headlock"], "front_top:0": ["chokes: 65% of ADCC 2024 finishes", "submission", "he fell into guard — you are on bottom", "Fake the go-behind — he turns his head", "guillotine", "D'Arce"], "front_top:1": ["arm under his neck and armpit", "submission", "he pulled his arm out", "Fake the guillotine — he hides his head the other way", "D'Arce", "go-behind"], "front_top:2": ["13 of 43 back takes came from takedown scrambles", "back +3", "he stood up", "Fake the guillotine — he pulls his head back", "go behind", "guillotine"], "open_top:0": ["30% of ADCC 2022–2024 passes", "passed +3", "he caught a leg", "Fake going around the legs — he lifts his legs", "jump to the body lock", "leg pin, knee cut"], "open_top:1": ["every ADCC 2024 pass was chest to chest", "passed +3", "he recovered half guard", "Fake the body lock — he squeezes his knees", "knee cut", "body lock pass"], "half_top:0": ["44% of ADCC 2022–2024 passes", "passed +3", "he got the underhook and stood", "Fake the arm triangle — he defends his neck", "pry the knee out and pass", "arm triangle"], "half_top:1": ["Vieira passed with it in the ADCC 2024 final", "submission", "he escaped — take mount", "Fake the pass — he pushes your head", "arm triangle", "half guard pass"], "side_top:0": ["17 mounts after passes at ADCC 2024", "mount +2", "he caught a leg", "Fake the kimura — he hides his arm", "mount", "back take as he turns"], "side_top:1": ["17 back takes at ADCC 2024 came from passes", "back +3", "he lay back down", "Fake the mount — he turns away", "hooks in, take the back", "mount"], "side_top:2": ["arm on the mat, elbow exposed", "submission", "he turned away", "Fake the mount — he pushes with his arm", "kimura", "arm triangle"], "mount_top:0": ["chokes: 65% of ADCC 2024 finishes", "submission", "he pulled his head out", "Fake the armbar — he hides his arms", "arm triangle", "armbar"], "mount_top:1": ["#2 at ADCC 2022: 7 finishes", "submission", "he pulled the arm out — you are on bottom", "Fake the arm triangle — he pushes with his palms", "armbar", "arm triangle"], "mount_top:2": ["when he turns to his side", "back +3", "he recovered half guard", "Fake the armbar — he turns sideways", "take the back", "armbar"], "back_top:0": ["#1 at ADCC 2022: 9 finishes", "submission", "he defends — switch arms", "Fake the choke on one side — he defends it", "switch arms", "body triangle and go again"], "back_top:1": ["keeps the back when the hooks slip", "back control", "he spun out — take mount", null, null, "hooks"], "turtle_top:0": ["the most direct route to the back", "back +3", "he sat up — front headlock", "Fake a choke — he covers his neck", "seatbelt and hooks", "front headlock"], "seated_bot:0": ["15 of 31 sweeps at ADCC 2024", "top +2", "he sprawled", "Fake the hook sweep — he sits back", "come up on a single leg", "butterfly hook sweep"], "seated_bot:1": ["2 of 31 sweeps", "top +2", "he based out", "Fake the wrestle-up — he drives forward", "hook sweep", "wrestle-up"], "seated_bot:2": ["when he dives in head first", "submission", "he passed", "Fake the wrestle-up — he dives his head in", "guillotine", "wrestle-up"], "seated_bot:3": ["legs: 22% of ADCC 2024 finishes; banned for white belts from 2027", "submission", "he freed the leg and passed", "Fake the butterfly sweep — he stands up", "enter the legs", "wrestle-up"], "cg_nogi:0": ["how Bodoni beat Diniz at ADCC 2022", "submission", "he opened your legs", "Fake the kimura — he pulls his arm out", "triangle", "kimura"], "cg_nogi:1": ["9 of 43 back takes came from guard", "back +3", "he stood up", "Fake the kimura — he pulls his arm in", "arm drag", "triangle"], "cg_nogi:2": ["arm on the mat", "submission", "he locked his hands", "Fake the hip bump — he posts a hand", "kimura", "guillotine"], "front_bot:0": ["hands to the neck, head up", "back to standing", "he went behind you", null, null, "sit to guard"], "front_bot:1": ["hips under, hands on the neck", "closed guard", "guillotine — tapped", null, null, "stand up"], "half_bot:0": ["half guard sweep: top 5 in no-gi 2024", "top +2", "crossface", "Fake recovering butterfly — he drives in", "underhook and come up", "recover butterfly"], "half_bot:1": ["knee between you", "seated guard", "he flattened you", null, null, "underhook and come up"], "side_bot:0": ["knee between you", "half guard", "he took mount", "Bridge one way — he drives there", "shrimp the other way", "underhook to knees"], "side_bot:1": ["then a single leg", "back to standing", "he flattened you", "Fake the shrimp — he follows your hips", "underhook to knees", "frames and half guard"], "mount_bot:0": ["when he sits high", "rolled him — you are in his guard", "he based wide", "Fake the elbow-knee — he shifts his weight", "upa the other way", "elbow-knee"], "mount_bot:1": ["when he bases wide", "half guard", "he took the back", "Fake the upa — he bases wide", "elbow-knee escape", "upa"], "back_bot:0": ["shoulders to the mat toward the bottom hook", "turned in", "rear naked choke — tapped", null, null, "clear the bottom hook, turn into half guard"], "turtle_bot:0": ["hands to the neck, stand up", "back to standing", "he got his hooks in", "Fake the roll — he follows it", "stand up", "roll to guard"], "turtle_bot:1": ["shoulder across the mat", "seated guard", "front headlock", "Fake standing up — he pulls you back", "roll to guard", "stand up"]}};
+const LV={"gi": {"white": {"del": [], "add": [{"pos": "cg_upright", "key": "cg_upright:+open", "ru": "Открыть гард, когда он встаёт", "en": "Open guard as he stands", "st": ["не держи закрытый гард любой ценой", "don't hold the closed guard at all costs"], "ok": ["open_bot", "открытый гард", "open guard"], "no": ["side_bot", "прошёл", "he passed"], "fx": ["Держи гард крепко — он встаёт, чтобы раскрыть его", "лови ноги: открытый гард с захватом рукава", "ножницы или хип-бамп, пока он не встал"], "fxen": ["Squeeze the guard — he stands to open it", "catch his legs: open guard with a sleeve grip", "scissor or hip bump before he stands"], "vid": "55Z5bDrhqws"}, {"pos": "open_bot", "key": "open_bot:+tripod", "ru": "Трипод-свип", "en": "Tripod sweep", "st": ["он стоит, вес на одной ноге", "he stands with his weight on one leg"], "ok": ["open_top", "свип +2", "sweep +2"], "no": ["open_bot", "упёрся", "he based out"], "fx": ["Тяни рукав к себе — он отклоняется назад", "толкай бедро: трипод", "DLR-свип"], "fxen": ["Pull the sleeve — he leans back", "push the hip: tripod sweep", "De La Riva sweep"], "vid": "GTPzfkqPo8c"}, {"pos": "open_bot", "key": "open_bot:+dlr", "ru": "Свип из де ла Ривы", "en": "De La Riva sweep", "st": ["крюк снаружи его ноги, захват пятки", "hook outside his leg, grip the heel"], "ok": ["open_top", "свип +2", "sweep +2"], "no": ["side_bot", "прошёл", "he passed"], "fx": ["Покажи трипод — он давит вперёд", "DLR-свип назад", "трипод"], "fxen": ["Fake the tripod — he drives forward", "De La Riva sweep backward", "tripod sweep"], "vid": "XZPEtZH9cUU"}], "stat": {"stand:1": ["голова внутри: с головой снаружи белым запрещено", "head inside: a head-outside single leg is illegal for white belts"], "stand:2": ["успех у белых 85%", "85% success at white belt"], "stand:3": ["успех 94%; прыжок в гард — дисквалификация", "94% success; jumping to guard is a DQ"], "open_top:0": ["успех у белых 81%", "81% success at white belt"], "open_top:1": ["успех у белых 100%", "100% success at white belt"], "open_top:2": ["успех у белых 82%", "82% success at white belt"]}}, "blue": {"del": [], "add": [{"pos": "cg_bot", "key": "cg_bot:+wrist", "ru": "Рычаг кисти", "en": "Wrist lock", "st": ["когда он держит ворот прямой рукой; белым запрещено", "when he grips your collar with a straight arm; illegal for white belts"], "ok": ["win", "сдача", "submission"], "no": ["cg_bot", "вырвал руку", "he pulled his hand free"], "fx": ["Покажи удушение воротом — он хватает ворот прямой рукой", "рычаг кисти", "армбар"], "fxen": ["Fake the collar choke — he grabs your collar with a straight arm", "wrist lock", "armbar"], "vid": "z9c9wJns0CU"}, {"pos": "cg_upright", "key": "cg_upright:+open", "ru": "Открыть гард, когда он встаёт", "en": "Open guard as he stands", "st": ["не держи закрытый гард любой ценой", "don't hold the closed guard at all costs"], "ok": ["open_bot", "открытый гард", "open guard"], "no": ["side_bot", "прошёл", "he passed"], "fx": ["Держи гард крепко — он встаёт, чтобы раскрыть его", "лови ноги: открытый гард с захватом рукава", "ножницы или хип-бамп, пока он не встал"], "fxen": ["Squeeze the guard — he stands to open it", "catch his legs: open guard with a sleeve grip", "scissor or hip bump before he stands"], "vid": "55Z5bDrhqws"}, {"pos": "open_top", "key": "open_top:+drag", "ru": "Лег-драг", "en": "Leg drag", "st": ["ноги в сторону, бедро прижато", "legs to the side, hip pinned"], "ok": ["side_top", "прошёл +3", "passed +3"], "no": ["open_top", "вернул ноги", "he recovered his legs"], "fx": ["Покажи торреадор — он разворачивает ноги", "перетащи ногу: лег-драг", "торреадор"], "fxen": ["Fake the toreando — he turns his legs", "drag the leg across: leg drag", "toreando"], "vid": "n596l_pJi-E"}, {"pos": "open_bot", "key": "open_bot:+tripod", "ru": "Трипод-свип", "en": "Tripod sweep", "st": ["он стоит, вес на одной ноге", "he stands with his weight on one leg"], "ok": ["open_top", "свип +2", "sweep +2"], "no": ["open_bot", "упёрся", "he based out"], "fx": ["Тяни рукав к себе — он отклоняется назад", "толкай бедро: трипод", "DLR-свип"], "fxen": ["Pull the sleeve — he leans back", "push the hip: tripod sweep", "De La Riva sweep"], "vid": "GTPzfkqPo8c"}, {"pos": "open_bot", "key": "open_bot:+dlr", "ru": "Свип из де ла Ривы", "en": "De La Riva sweep", "st": ["крюк снаружи его ноги, захват пятки", "hook outside his leg, grip the heel"], "ok": ["open_top", "свип +2", "sweep +2"], "no": ["side_bot", "прошёл", "he passed"], "fx": ["Покажи трипод — он давит вперёд", "DLR-свип назад", "трипод"], "fxen": ["Fake the tripod — he drives forward", "De La Riva sweep backward", "tripod sweep"], "vid": "XZPEtZH9cUU"}, {"pos": "open_bot", "key": "open_bot:+sal", "ru": "Прямой футлок", "en": "Straight ankle lock", "st": ["разрешён синим; с 2027 можно поворачиваться наружу", "legal at blue; from 2027 you may turn away from the attacked foot"], "ok": ["win", "сдача", "submission"], "no": ["side_bot", "вытащил ногу и прошёл", "he freed the leg and passed"], "fx": ["Покажи свип — он ставит ногу вперёд", "ашигарами и прямой футлок", "DLR-свип"], "fxen": ["Fake a sweep — he steps a leg forward", "ashi garami and straight ankle lock", "De La Riva sweep"], "vid": "1B_clvKva6Q"}], "stat": {"stand:1": ["синие пробуют single leg чаще белых", "blue belts try the single leg more than white belts"], "open_top:0": ["успех у синих 69%", "69% success at blue belt"], "open_top:1": ["успех у синих 70%", "70% success at blue belt"], "open_top:2": ["успех у синих 89%", "89% success at blue belt"]}}, "black": {"del": [], "add": [{"pos": "cg_bot", "key": "cg_bot:+wrist", "ru": "Рычаг кисти", "en": "Wrist lock", "st": ["когда он держит ворот прямой рукой; белым запрещено", "when he grips your collar with a straight arm; illegal for white belts"], "ok": ["win", "сдача", "submission"], "no": ["cg_bot", "вырвал руку", "he pulled his hand free"], "fx": ["Покажи удушение воротом — он хватает ворот прямой рукой", "рычаг кисти", "армбар"], "fxen": ["Fake the collar choke — he grabs your collar with a straight arm", "wrist lock", "armbar"], "vid": "z9c9wJns0CU"}, {"pos": "cg_upright", "key": "cg_upright:+open", "ru": "Открыть гард, когда он встаёт", "en": "Open guard as he stands", "st": ["не держи закрытый гард любой ценой", "don't hold the closed guard at all costs"], "ok": ["open_bot", "открытый гард", "open guard"], "no": ["side_bot", "прошёл", "he passed"], "fx": ["Держи гард крепко — он встаёт, чтобы раскрыть его", "лови ноги: открытый гард с захватом рукава", "ножницы или хип-бамп, пока он не встал"], "fxen": ["Squeeze the guard — he stands to open it", "catch his legs: open guard with a sleeve grip", "scissor or hip bump before he stands"], "vid": "55Z5bDrhqws"}, {"pos": "open_top", "key": "open_top:+drag", "ru": "Лег-драг", "en": "Leg drag", "st": ["ноги в сторону, бедро прижато", "legs to the side, hip pinned"], "ok": ["side_top", "прошёл +3", "passed +3"], "no": ["open_top", "вернул ноги", "he recovered his legs"], "fx": ["Покажи торреадор — он разворачивает ноги", "перетащи ногу: лег-драг", "торреадор"], "fxen": ["Fake the toreando — he turns his legs", "drag the leg across: leg drag", "toreando"], "vid": "n596l_pJi-E"}, {"pos": "open_top", "key": "open_top:+kb", "ru": "Книбар при проходе", "en": "Kneebar while passing", "st": ["ЧМ 2016: книбар — 4 сдачи; разрешён коричневым и чёрным", "2016 Worlds: kneebar — 4 finishes; legal at brown and black"], "ok": ["win", "сдача", "submission"], "no": ["open_top", "вытащил колено", "he pulled his knee out"], "fx": ["Покажи проход over-under — он выталкивает ногу", "переступи и книбар", "через колено"], "fxen": ["Fake the over-under pass — he kicks the leg out", "step over to the kneebar", "knee slice"], "vid": "LVc6O8cLux0"}, {"pos": "open_bot", "key": "open_bot:+tripod", "ru": "Трипод-свип", "en": "Tripod sweep", "st": ["он стоит, вес на одной ноге", "he stands with his weight on one leg"], "ok": ["open_top", "свип +2", "sweep +2"], "no": ["open_bot", "упёрся", "he based out"], "fx": ["Тяни рукав к себе — он отклоняется назад", "толкай бедро: трипод", "DLR-свип"], "fxen": ["Pull the sleeve — he leans back", "push the hip: tripod sweep", "De La Riva sweep"], "vid": "GTPzfkqPo8c"}, {"pos": "open_bot", "key": "open_bot:+dlr", "ru": "Свип из де ла Ривы", "en": "De La Riva sweep", "st": ["крюк снаружи его ноги, захват пятки", "hook outside his leg, grip the heel"], "ok": ["open_top", "свип +2", "sweep +2"], "no": ["side_bot", "прошёл", "he passed"], "fx": ["Покажи трипод — он давит вперёд", "DLR-свип назад", "трипод"], "fxen": ["Fake the tripod — he drives forward", "De La Riva sweep backward", "tripod sweep"], "vid": "XZPEtZH9cUU"}, {"pos": "open_bot", "key": "open_bot:+sal", "ru": "Прямой футлок", "en": "Straight ankle lock", "st": ["ЧМ 2016: прямой футлок — 5 сдач, №3", "2016 Worlds: straight ankle lock — 5 finishes, #3"], "ok": ["win", "сдача", "submission"], "no": ["side_bot", "вытащил ногу и прошёл", "he freed the leg and passed"], "fx": ["Покажи свип — он ставит ногу вперёд", "ашигарами и прямой футлок", "DLR-свип"], "fxen": ["Fake a sweep — he steps a leg forward", "ashi garami and straight ankle lock", "De La Riva sweep"], "vid": "1B_clvKva6Q"}, {"pos": "open_bot", "key": "open_bot:+beri", "ru": "Беримболо", "en": "Berimbolo", "st": ["перекат из де ла Ривы на спину; уровень коричневых и чёрных", "roll from De La Riva to the back; a brown/black belt game"], "ok": ["back_top", "спина +4", "back +4"], "no": ["open_bot", "остановил перекат", "he stopped the roll"], "fx": ["Покажи DLR-свип — он садится и упирается", "беримболо на спину", "DLR-свип"], "fxen": ["Fake the DLR sweep — he sits back and bases", "berimbolo to the back", "De La Riva sweep"], "vid": "PAf2iCezKzY"}], "stat": {"stand:0": ["ЧМ 2016: 6 double leg — на неудачное затягивание в гард", "2016 Worlds: 6 double legs on a failed guard pull"], "stand:1": ["ЧМ 2016: single leg с подсечкой — 9 из 32 тейкдаунов, №1", "2016 Worlds: sweep single leg — 9 of 32 takedowns, #1"], "stand:2": ["ЧМ 2016: подсечка — 1 из 32 тейкдаунов", "2016 Worlds: foot sweep — 1 of 32 takedowns"], "stand:3": ["ЧМ 2016: двойных затягиваний (33) больше, чем тейкдаунов (32)", "2016 Worlds: more double guard pulls (33) than takedowns (32)"], "open_top:0": ["самый частый и самый успешный проход чёрных (1089 боёв)", "the most used and most successful black belt pass (1,089 matches)"], "open_top:1": ["проходов мало: 0,2 за схватку против 1,4 свипа", "passes are rare: 0.2 per match vs 1.4 sweeps"], "open_top:2": ["после прохода шансы на победу почти удваиваются", "a pass nearly doubles your odds of winning"], "mount_top:0": ["ЧМ 2016: удушение воротом — 4 сдачи", "2016 Worlds: cross choke — 4 finishes"], "mount_elbows:0": ["ЧМ 2016: армбар — 12 сдач, №2", "2016 Worlds: armbar — 12 finishes, #2"], "back_top:0": ["№1 у чёрных: 14 сдач на ЧМ 2016, 45% на ЧМ 2023", "#1 at black belt: 14 finishes at 2016 Worlds, 45% at 2023 Worlds"], "turtle_top:0": ["у чёрных спину чаще всего берут из черепахи", "at black belt most back takes come from the turtle"], "cg_broken:0": ["ЧМ 2016: армбар — 12 сдач", "2016 Worlds: armbar — 12 finishes"], "one_arm:0": ["ЧМ 2016: армбар из треугольника — 4 сдачи", "2016 Worlds: armbar from triangle — 4 finishes"], "cg_upright:0": ["после свипа чёрные побеждают примерно в 64% схваток", "after a sweep black belts win about 64% of matches"], "cg_upright:1": ["закрытый гард — №3 по свипам у чёрных", "closed guard ranks #3 for sweeps at black belt"]}}}, "nogi": {"white": {"del": ["seated_bot:3"], "add": [], "stat": {"stand:0": ["голова внутри (снаружи белым запрещено); №1 на ADCC 2024", "head inside (head outside is illegal for white); #1 at ADCC 2024"]}}, "blue": {"del": [], "add": [], "stat": {"seated_bot:3": ["ноги — 22% сдач ADCC 2024; синим разрешён", "legs: 22% of ADCC 2024 finishes; legal at blue"]}}, "black": {"del": [], "add": [{"pos": "half_top", "key": "half_top:+kb", "ru": "Книбар из полугарда", "en": "Kneebar from half guard", "st": ["вход через бэкстеп; только коричневые и чёрные", "backstep entry; brown and black only"], "ok": ["win", "сдача", "submission"], "no": ["half_top", "вытащил колено", "he pulled his knee out"], "fx": ["Покажи проход — он поднимает ногу выше", "бэкстеп в книбар", "проход из полугарда"], "fxen": ["Fake the pass — he lifts his leg higher", "backstep into the kneebar", "half guard pass"], "vid": "AwLbQNCHQO4"}, {"pos": "seated_bot", "key": "seated_bot:+slx", "ru": "Вход в single leg X", "en": "Single leg X entry", "st": ["вход в ноги из сидячего гарда", "leg entry from seated guard"], "ok": ["ashi", "ашигарами", "ashi garami"], "no": ["side_bot", "прошёл", "he passed"], "fx": ["Покажи подъём в ногу — он ставит ногу вперёд", "заходи в single leg X", "подъём в борьбу"], "fxen": ["Fake the wrestle-up — he steps a leg forward", "enter single leg X", "wrestle-up"], "vid": "8XG84lj9CJo"}, {"pos": "ashi", "key": "ashi:+ohh", "ru": "Хилхук снаружи", "en": "Outside heel hook", "st": ["хилхуки: 6 сдач на ADCC 2022, 4 — на 2024", "heel hooks: 6 finishes at ADCC 2022, 4 at 2024"], "ok": ["win", "сдача", "submission"], "no": ["seated_bot", "вытащил ногу", "he freed the leg"], "fx": ["Покажи прямой футлок — он выпрямляет ногу и разворачивает колено", "хилхук снаружи", "прямой футлок"], "fxen": ["Fake the straight ankle lock — he straightens the leg and turns his knee", "outside heel hook", "straight ankle lock"], "vid": "Rbuqln4niWM"}, {"pos": "ashi", "key": "ashi:+ihh", "ru": "Хилхук изнутри (сэддл)", "en": "Inside heel hook (saddle)", "st": ["переход в сэддл; только коричневые и чёрные", "switch to the saddle; brown and black only"], "ok": ["win", "сдача", "submission"], "no": ["seated_bot", "выкрутился", "he spun out"], "fx": ["Покажи хилхук снаружи — он разворачивается внутрь", "сэддл, хилхук изнутри", "хилхук снаружи"], "fxen": ["Fake the outside heel hook — he turns inward", "saddle, inside heel hook", "outside heel hook"], "vid": "oeyvy8jJIbA"}, {"pos": "ashi", "key": "ashi:+sal", "ru": "Прямой футлок", "en": "Straight ankle lock", "st": ["запасной вариант, когда пятка спрятана", "backup when he hides the heel"], "ok": ["win", "сдача", "submission"], "no": ["seated_bot", "вытащил ногу", "he freed the leg"], "fx": [null, null, "хилхук снаружи"], "fxen": [null, null, "outside heel hook"], "vid": "1B_clvKva6Q"}, {"pos": "ashi", "key": "ashi:+kb", "ru": "Книбар", "en": "Kneebar", "st": ["когда он встаёт из ашигарами", "when he stands up out of ashi garami"], "ok": ["win", "сдача", "submission"], "no": ["side_bot", "встал и прошёл", "he stood and passed"], "fx": ["Покажи хилхук — он прячет пятку и встаёт", "книбар", "хилхук изнутри"], "fxen": ["Fake the heel hook — he hides the heel and stands", "kneebar", "inside heel hook"], "vid": "g9VeIn85cYU"}], "stat": {"seated_bot:3": ["ноги — 22% сдач ADCC 2024", "legs: 22% of ADCC 2024 finishes"]}}}};
+const NEWPOS={"gi": {"open_bot": {"g": "bot", "ru": "Открытый гард снизу", "en": "Open guard (bottom)", "a": []}}, "nogi": {"ashi": {"g": "bot", "ru": "Ашигарами", "en": "Ashi garami", "a": []}}};
+const RULES={"gi": {"white": {"ru": ["Схватка — 5 минут.", "Запрещены: рычаг кисти, single leg с головой снаружи, замок ног на почках в закрытом гарде и любые болевые на ноги; прямой футлок — с 2027 года.", "Прыжок в закрытый гард на стоящего соперника — немедленная дисквалификация (с 2027 года).", "Цифры в дереве — по боям белых поясов (Williams и др., 2019)."], "en": ["Matches last 5 minutes.", "Illegal: wrist locks, a single leg with the head outside, a kidney squeeze from closed guard and every leg lock; the straight ankle lock from 2027.", "Jumping to closed guard on a standing opponent is an immediate disqualification (from 2027).", "Numbers in the tree come from white belt matches (Williams et al., 2019)."]}, "blue": {"ru": ["Схватка — 6 минут у синих, 7 минут у фиолетовых.", "Разрешены рычаг кисти и прямой футлок. С 2027 года при футлоке можно поворачиваться в сторону неатакуемой ноги.", "Запрещены: книбар, тоу-холд, бицепс- и кальф-слайсеры, хилхук, скручивание колена, рипинг.", "Цифры — по боям синих поясов (Williams и др., 2019). Отдельной статистики по фиолетовым нет."], "en": ["Matches last 6 minutes at blue, 7 at purple.", "Wrist locks and the straight ankle lock are legal. From 2027 you may turn toward the foot that is not under attack.", "Illegal: kneebar, toe hold, biceps and calf slicers, heel hook, knee twisting locks, knee reaping.", "Numbers come from blue belt matches (Williams et al., 2019). There is no separate purple belt data."]}, "black": {"ru": ["Схватка — 8 минут у коричневых, 10 минут у чёрных.", "Разрешены книбар, тоу-холд (без давления наружу), бицепс- и кальф-слайсеры.", "В Gi на любом поясе запрещены хилхук, скручивание колена, рипинг и слэм.", "Цифры — чемпионаты мира IBJJF у чёрных поясов: ЧМ 2016 и 2023, проходы — 1089 боёв 2016–2019 (BJJ Heroes)."], "en": ["Matches last 8 minutes at brown, 10 at black.", "Kneebar, toe hold (no outward pressure) and biceps and calf slicers are legal.", "In the gi, heel hooks, knee twisting locks, knee reaping and slams are illegal at every belt.", "Numbers come from IBJJF black belt Worlds: 2016 and 2023, and 1,089 matches from 2016–2019 for passes (BJJ Heroes)."]}}, "nogi": {"white": {"ru": ["Схватка — 5 минут.", "Запрещены: рычаг кисти, single leg с головой снаружи, хилхук и все болевые на колено; прямой футлок — с 2027 года.", "Прыжок в закрытый гард — немедленная дисквалификация (с 2027 года).", "Статистики no-gi по белым поясам нет. Ориентир — ADCC, а это элита."], "en": ["Matches last 5 minutes.", "Illegal: wrist locks, a single leg with the head outside, heel hooks and every knee lock; the straight ankle lock from 2027.", "Jumping to closed guard is an immediate disqualification (from 2027).", "There is no no-gi data for white belts. ADCC is the reference, and it is the elite."]}, "blue": {"ru": ["Схватка — 6 минут у синих, 7 минут у фиолетовых.", "Разрешены рычаг кисти и прямой футлок.", "Запрещены: хилхук, книбар, тоу-холд, слайсеры, скручивание колена, рипинг.", "Статистики no-gi по синим и фиолетовым нет. Ориентир — ADCC."], "en": ["Matches last 6 minutes at blue, 7 at purple.", "Wrist locks and the straight ankle lock are legal.", "Illegal: heel hook, kneebar, toe hold, slicers, knee twisting locks, knee reaping.", "There is no no-gi data for blue and purple belts. ADCC is the reference."]}, "black": {"ru": ["Схватка — 8 минут у коричневых, 10 минут у чёрных.", "В no-gi коричневым и чёрным разрешены хилхуки, скручивания колена и рипинг, а также книбар, тоу-холд и слайсеры.", "Запрещены: слэм и болевой на позвоночник без удушения.", "Цифры — ADCC 2022 и 2024. Хилхуки: 6 сдач в 2022, 4 в 2024."], "en": ["Matches last 8 minutes at brown, 10 at black.", "In no-gi, brown and black belts may use heel hooks, knee twisting locks and knee reaping, plus kneebars, toe holds and slicers.", "Illegal: slams and spine locks without a choke.", "Numbers come from ADCC 2022 and 2024. Heel hooks: 6 finishes in 2022, 4 in 2024."]}}};
+const THR={"pos": {"gi": {"t_guillo": {"g": "thr", "ru": "Он душит гильотиной", "en": "Guillotine on you", "a": [["Пройти на сторону закрытой руки", "Pass to the trapped-arm side", "плечо в его шею, грудь на грудь", ["side_top", "прошёл, удушение ослабло"], ["loss", "затянул"]], ["Подбородок вниз, сорвать захват", "Chin down, strip the grip", "две руки на его запястье, тяни вниз", ["guard_top", "вытащил голову, ты в гарде"], ["t_guillo", "держит — проходи в сторону"]]]}, "t_tri": {"g": "thr", "ru": "Он ставит треугольник", "en": "Triangle on you", "a": [["Осанка: встать, локоть внутрь", "Posture up, elbow in", "не дай ему тянуть голову; рука под ногу", ["open_top", "вытащил руку"], ["t_arm_g", "перешёл в армбар"]], ["Стек и обход", "Stack and walk around", "подними его бёдра, иди к закрытой стороне", ["side_top", "прошёл"], ["loss", "затянул"]]]}, "t_arm_g": {"g": "thr", "ru": "Он берёт армбар из гарда", "en": "Armbar from guard on you", "a": [["Стек: встать и давить", "Stack", "руки сцепи, большой палец вверх, вес на его голову", ["open_top", "вытащил руку"], ["loss", "разогнул"]], ["Повернуть локоть вниз, выдернуть", "Elbow down, rip it out", "поворот к его ногам, локоть к мату", ["guard_top", "рука свободна"], ["t_tri", "поставил треугольник"]]]}, "t_cross": {"g": "thr", "ru": "Он душит воротом из маунта", "en": "Cross collar choke from mount", "a": [["Мост в сторону глубокой руки", "Bridge toward his deep hand", "обе его руки в вороте — он без рук на мате", ["guard_top", "перекатил"], ["t_cross", "упёрся — локти внутрь"]], ["Локоть вниз и через голову", "Push the elbow over", "сорви вторую руку, пока она не вошла", ["mount_bot", "отбил, снова маунт"], ["loss", "затянул"]]]}, "t_arm_m": {"g": "thr", "ru": "Он берёт армбар из маунта", "en": "Armbar from mount on you", "a": [["Хитч-хайкер", "Hitchhiker escape", "большой палец вниз, разворот к его голове", ["open_top", "ушёл, ты сверху"], ["loss", "разогнул"]], ["Сцепить руки, сесть к нему", "Clasp hands, sit up into him", "встань в его ноги, вес вперёд", ["open_top", "ты в его гарде"], ["t_arm_m", "разорвал — хитч-хайкер"]]]}, "t_kim": {"g": "thr", "ru": "Он ловит кимуру", "en": "Kimura on you", "a": [["Сцепить руки (за пояс или ворот)", "Grab your own belt or lapel", "не дай отвести руку за спину", ["side_bot", "держишь руку — уходи"], ["loss", "сорвал захват"]], ["Разворот к нему, на колени", "Turn into him, come up", "локоть к своему бедру", ["turtle_bot", "ушёл в черепаху"], ["loss", "дожал"]]]}, "t_rnc": {"g": "thr", "ru": "Он душит сзади", "en": "Back choke on you", "a": [["Две руки на душащую руку", "Two-on-one the choking arm", "убери запястье с шеи, подбородок вниз", ["back_bot", "снял руку — уходи бёдрами"], ["loss", "затянул"]], ["Сорвать ворот (лук и стрела)", "Strip the collar (bow and arrow)", "рука на его захвате ворота, плечо к мату", ["guard_top", "развернулся в его гард"], ["loss", "затянул"]]]}, "t_foot": {"g": "thr", "ru": "Он ловит прямой футлок", "en": "Straight ankle lock on you", "a": [["Носок на себя, выдернуть ногу", "Flex the foot, pull out", "стопу «ботинком», колено к груди", ["open_top", "вытащил ногу"], ["loss", "дожал"]], ["Сесть к нему, сорвать захват", "Sit up, break his grip", "давление на его бедро, рука на захват", ["side_top", "встал и прошёл"], ["loss", "дожал"]]]}}, "nogi": {"t_guillo": {"g": "thr", "ru": "Он душит гильотиной", "en": "Guillotine on you", "a": [["Пройти на сторону закрытой руки", "Pass to the trapped-arm side", "плечо в его шею, грудь на грудь", ["side_top", "прошёл, удушение ослабло"], ["loss", "затянул"]], ["Подбородок вниз, сорвать захват", "Chin down, strip the grip", "две руки на его запястье, тяни вниз", ["seated_bot", "вытащил голову"], ["t_guillo", "держит — проходи в сторону"]]]}, "t_tri": {"g": "thr", "ru": "Он ставит треугольник", "en": "Triangle on you", "a": [["Осанка: встать, локоть внутрь", "Posture up, elbow in", "не дай ему тянуть голову", ["open_top", "вытащил руку"], ["t_arm_m", "перешёл в армбар"]], ["Стек и обход", "Stack and walk around", "подними его бёдра, иди к закрытой стороне", ["side_top", "прошёл"], ["loss", "затянул"]]]}, "t_armtri": {"g": "thr", "ru": "Он душит рукой (arm triangle)", "en": "Arm triangle on you", "a": [["Повернуться к нему, руку через лицо", "Turn in, pull the arm across", "голову и руку не отдавай, создай пространство", ["half_bot", "вернул полугард"], ["loss", "затянул"]], ["Отвернуться, вытащить голову", "Turn away, head out", "пока он не сошёл на сторону", ["turtle_bot", "ушёл в черепаху"], ["loss", "затянул"]]]}, "t_arm_m": {"g": "thr", "ru": "Он берёт армбар", "en": "Armbar on you", "a": [["Хитч-хайкер", "Hitchhiker escape", "большой палец вниз, разворот к его голове", ["open_top", "ушёл, ты сверху"], ["loss", "разогнул"]], ["Сцепить руки, сесть к нему", "Clasp hands, sit up into him", "встань в его ноги, вес вперёд", ["open_top", "ты в его гарде"], ["t_arm_m", "разорвал — хитч-хайкер"]]]}, "t_kim": {"g": "thr", "ru": "Он ловит кимуру", "en": "Kimura on you", "a": [["Сцепить руки", "Clasp your hands", "не дай отвести руку за спину", ["side_bot", "держишь руку — уходи"], ["loss", "сорвал захват"]], ["Разворот к нему, на колени", "Turn into him, come up", "локоть к своему бедру", ["turtle_bot", "ушёл в черепаху"], ["loss", "дожал"]]]}, "t_rnc": {"g": "thr", "ru": "Он душит сзади (RNC)", "en": "Rear naked choke on you", "a": [["Две руки на душащую руку", "Two-on-one the choking arm", "убери запястье с шеи, подбородок вниз", ["back_bot", "снял руку — уходи бёдрами"], ["loss", "затянул"]], ["Плечом к мату, к душащей руке", "Shoulder to the mat, choking side", "так локоть его руки уходит с шеи", ["half_bot", "развернулся в полугард"], ["loss", "затянул"]]]}, "t_foot": {"g": "thr", "ru": "Он ловит прямой футлок", "en": "Straight ankle lock on you", "a": [["Носок на себя, выдернуть ногу", "Flex the foot, pull out", "стопу «ботинком», колено к груди", ["open_top", "вытащил ногу"], ["loss", "дожал"]], ["Сесть к нему, сорвать захват", "Sit up, break his grip", "давление на его бедро", ["side_top", "встал и прошёл"], ["loss", "дожал"]]]}, "t_heel": {"g": "thr", "ru": "Он крутит хилхук", "en": "Heel hook on you", "a": [["Спрятать пятку", "Hide the heel", "пятку к своему бедру, стопу «ботинком»", ["t_heel2", "держишь — выводи колено"], ["loss", "поймал пятку"]]]}, "t_heel2": {"g": "thr", "ru": "Пятка спрятана", "en": "Heel hidden", "a": [["Вывести колено и встать", "Clear the knee, stand", "колено за его бёдра, затем вставай", ["open_top", "вышел, ты сверху"], ["loss", "поймал пятку"]]]}}}, "vid": {"gi": {"t_guillo:0": "fk14h6c1GTY", "t_guillo:1": "NxAuPEqK8Ww", "t_tri:0": "2fYsTFjjvRk", "t_tri:1": "v-uUEuCEqWI", "t_arm_g:0": "SQm69UxzALc", "t_arm_g:1": "dDnxyexCSCc", "t_cross:0": "iTr1-K7N9S4", "t_cross:1": "iTr1-K7N9S4", "t_arm_m:0": "B2bUgWXoRvQ", "t_arm_m:1": "O9nAcCVqIJU", "t_kim:0": "HbYLa6ZmCxg", "t_kim:1": "RnLoCOQAFWQ", "t_rnc:0": "c_Y33XNvMH4", "t_rnc:1": "2No7WP3otgI", "t_foot:0": "R6UYyMKi0oU", "t_foot:1": "lDTHa6GkU4E"}, "nogi": {"t_guillo:0": "fk14h6c1GTY", "t_guillo:1": "ZrpmrE9P1sI", "t_tri:0": "2fYsTFjjvRk", "t_tri:1": "v-uUEuCEqWI", "t_armtri:0": "Fx6qjR6a_xE", "t_armtri:1": "_S1UEgoaHJY", "t_arm_m:0": "B2bUgWXoRvQ", "t_arm_m:1": "O9nAcCVqIJU", "t_kim:0": "HbYLa6ZmCxg", "t_kim:1": "RnLoCOQAFWQ", "t_rnc:0": "c_Y33XNvMH4", "t_rnc:1": "IZ-XbFf2I0w", "t_foot:0": "DqoqyOCli0I", "t_foot:1": "lDTHa6GkU4E", "t_heel:0": "k1Ic4eB4G0A", "t_heel2:0": "zxjA1GJh5YI"}}, "fx": {"gi": {"t_guillo:0": [null, null, "подбородок вниз, обе руки на захват"], "t_guillo:1": [null, null, "пройти на сторону закрытой руки"], "t_tri:0": [null, null, "стек: подними его на лопатки и проходи"], "t_tri:1": [null, null, "осанка и вытащить руку"], "t_arm_g:0": [null, null, "повернуть локоть к мату и выдернуть"], "t_arm_g:1": [null, null, "стек"], "t_cross:0": [null, null, "локоть его второй руки вниз и через голову"], "t_cross:1": [null, null, "мост в сторону глубокой руки"], "t_arm_m:0": [null, null, "сцепить руки и сесть к нему"], "t_arm_m:1": [null, null, "хитч-хайкер"], "t_kim:0": [null, null, "разворот к нему, на колени"], "t_kim:1": [null, null, "сцепить руки"], "t_rnc:0": [null, null, "плечом к мату в сторону душащей руки"], "t_rnc:1": [null, null, "две руки на душащую руку"], "t_foot:0": [null, null, "сесть к нему и сорвать захват"], "t_foot:1": [null, null, "носок на себя, выдернуть ногу"]}, "nogi": {"t_guillo:0": [null, null, "подбородок вниз, сорвать захват"], "t_guillo:1": [null, null, "пройти на сторону закрытой руки"], "t_tri:0": [null, null, "стек и обход"], "t_tri:1": [null, null, "осанка и вытащить руку"], "t_armtri:0": [null, null, "отвернуться, вытащить голову"], "t_armtri:1": [null, null, "повернуться к нему"], "t_arm_m:0": [null, null, "сцепить руки и сесть к нему"], "t_arm_m:1": [null, null, "хитч-хайкер"], "t_kim:0": [null, null, "разворот к нему, на колени"], "t_kim:1": [null, null, "сцепить руки"], "t_rnc:0": [null, null, "плечом к мату в сторону душащей руки"], "t_rnc:1": [null, null, "две руки на душащую руку"], "t_foot:0": [null, null, "сесть к нему и сорвать захват"], "t_foot:1": [null, null, "носок на себя, выдернуть ногу"], "t_heel:0": [null, null, "вывести колено из его линии"], "t_heel2:0": [null, null, "повернуться в сторону захвата вместе с ногой"]}}, "en": {"gi": {"t_guillo:0": ["shoulder into his neck, chest to chest", "passed, choke loosened", "he finished it", null, null, "chin down, both hands on his grip"], "t_guillo:1": ["both hands on his wrist, pull down", "head out, you are in his guard", "still on — pass to the side", null, null, "pass to the trapped-arm side"], "t_tri:0": ["don’t let him pull your head; arm under his leg", "arm out", "he switched to armbar", null, null, "stack him onto his shoulders and pass"], "t_tri:1": ["lift his hips, walk to the trapped side", "passed", "he finished it", null, null, "posture up and pull the arm out"], "t_arm_g:0": ["clasp hands, thumb up, weight onto his head", "arm out", "he broke the grip", null, null, "turn the elbow down and pull it out"], "t_arm_g:1": ["turn toward his legs, elbow to the mat", "arm free", "he locked a triangle", null, null, "stack"], "t_cross:0": ["both his hands are in your collar — none on the mat", "rolled him", "he based — elbows in", null, null, "push his second elbow down and over your head"], "t_cross:1": ["clear the second hand before it gets in", "defended, still mounted", "he finished it", null, null, "bridge toward the deep hand"], "t_arm_m:0": ["thumb down, turn toward his head", "escaped, you on top", "he broke it", null, null, "clasp hands and sit up into him"], "t_arm_m:1": ["come up into his legs, weight forward", "you are in his guard", "grip broke — hitchhiker", null, null, "hitchhiker"], "t_kim:0": ["don’t let him take the arm behind your back", "arm safe — escape", "he broke your grip", null, null, "turn into him, come to your knees"], "t_kim:1": ["elbow back to your hip", "turtled out", "he finished it", null, null, "grab your own belt or lapel"], "t_rnc:0": ["peel the wrist off your neck, chin down", "arm off — escape hips", "he finished it", null, null, "shoulder to the mat on the choking-arm side"], "t_rnc:1": ["hand on his collar grip, shoulder to the mat", "turned into his guard", "he finished it", null, null, "two-on-one the choking arm"], "t_foot:0": ["boot the foot, knee to chest", "foot out", "he finished it", null, null, "sit up into him and break the grip"], "t_foot:1": ["press his hip, hand on his grip", "came up and passed", "he finished it", null, null, "boot the foot and pull out"]}, "nogi": {"t_guillo:0": ["shoulder into his neck, chest to chest", "passed, choke loosened", "he finished it", null, null, "chin down, strip his grip"], "t_guillo:1": ["both hands on his wrist, pull down", "head out", "still on — pass to the side", null, null, "pass to the trapped-arm side"], "t_tri:0": ["don’t let him pull your head", "arm out", "he switched to armbar", null, null, "stack and walk around"], "t_tri:1": ["lift his hips, walk to the trapped side", "passed", "he finished it", null, null, "posture up and pull the arm out"], "t_armtri:0": ["don’t give up head and arm, make space", "recovered half guard", "he finished it", null, null, "turn away and pull the head out"], "t_armtri:1": ["before he walks off to the side", "turtled out", "he finished it", null, null, "turn into him"], "t_arm_m:0": ["thumb down, turn toward his head", "escaped, you on top", "he broke it", null, null, "clasp hands and sit up into him"], "t_arm_m:1": ["come up into his legs, weight forward", "you are in his guard", "grip broke — hitchhiker", null, null, "hitchhiker"], "t_kim:0": ["don’t let him take the arm behind your back", "arm safe — escape", "he broke your grip", null, null, "turn into him, come to your knees"], "t_kim:1": ["elbow back to your hip", "turtled out", "he finished it", null, null, "clasp your hands"], "t_rnc:0": ["peel the wrist off your neck, chin down", "arm off — escape hips", "he finished it", null, null, "shoulder to the mat on the choking-arm side"], "t_rnc:1": ["it pulls his elbow off your neck", "turned into half guard", "he finished it", null, null, "two-on-one the choking arm"], "t_foot:0": ["boot the foot, knee to chest", "foot out", "he finished it", null, null, "sit up into him and break the grip"], "t_foot:1": ["press his hip", "came up and passed", "he finished it", null, null, "boot the foot and pull out"], "t_heel:0": ["heel to your hip, boot the foot", "safe for now — clear the knee", "he caught the heel", null, null, "clear your knee past his hips"], "t_heel2:0": ["knee past his hips, then come up", "out, you on top", "he caught the heel", null, null, "rotate with the leg toward his grip"]}}, "xno": {"gi": {"stand:0": [["t_guillo", "поймал гильотину", "he caught a guillotine", null]], "guard_top:0": [["mount_bot", "свипнул ножницами в маунт", "scissor-swept you to mount", null], ["t_arm_g", "поймал армбар", "he caught an armbar", null], ["t_tri", "поставил треугольник", "he locked a triangle", null]], "open_top:0": [["t_foot", "упал на прямой футлок", "he fell back for a straight ankle lock", ["blue", "black"]]], "open_top:2": [["side_bot", "свипнул", "he swept you", null]], "half_top:0": [["back_bot", "ушёл под тебя на спину", "he got under and took your back", null]], "mount_top:0": [["guard_top", "сбросил мостом", "he bridged you off", null]], "back_top:0": [["side_bot", "выкрутился наверх", "he turned and came on top", null]], "cg_broken:0": [["side_bot", "выдернул руку и прошёл стеком", "pulled the arm out and stack-passed", null]], "cg_upright:0": [["side_bot", "прошёл, пока ты раскрыл ноги", "passed while your legs were open", null]], "side_bot:0": [["t_kim", "поймал кимуру", "he caught a kimura", null]], "side_bot:1": [["back_bot", "забрал спину", "he took your back", null]], "mount_bot:0": [["t_cross", "душит воротом", "he went for the cross collar choke", null]], "mount_bot:1": [["t_arm_m", "поймал армбар (ты толкнул руками)", "armbar — you pushed with straight arms", null]], "turtle_bot:0": [["t_rnc", "забрал спину и душит", "took the back and choked", null]]}, "nogi": {"stand:1": [["t_guillo", "поймал гильотину", "he caught a guillotine", null]], "stand:0": [["t_guillo", "поймал гильотину (голова внутри)", "he caught a guillotine (head inside)", null]], "open_top:0": [["t_heel", "упал на хилхук", "he fell back for a heel hook", ["black"]], ["t_foot", "упал на прямой футлок", "he fell back for a straight ankle lock", ["blue", "black"]]], "open_top:1": [["t_tri", "поставил треугольник (рука внутри)", "locked a triangle (arm inside)", null], ["t_heel", "ушёл в ашигарами, хилхук", "entered ashi garami for a heel hook", ["black"]]], "half_top:0": [["back_bot", "ушёл под тебя на спину", "he got under and took your back", null]], "mount_top:0": [["seated_bot", "выкрутился, ты в гарде снизу", "he escaped, you are on bottom", null]], "back_top:0": [["side_bot", "выкрутился наверх", "he turned and came on top", null]], "seated_bot:0": [["t_guillo", "поймал гильотину на подъёме", "he caught a guillotine on your wrestle-up", null]], "seated_bot:1": [["mount_bot", "прошёл сразу в маунт", "passed straight to mount", null]], "cg_nogi:0": [["side_bot", "стек и прошёл", "stacked and passed", null]], "side_bot:0": [["t_kim", "поймал кимуру", "he caught a kimura", null], ["t_armtri", "душит рукой", "he locked an arm triangle", null]], "side_bot:1": [["back_bot", "забрал спину", "he took your back", null]], "mount_bot:0": [["t_armtri", "душит рукой", "he locked an arm triangle", null]], "mount_bot:1": [["t_arm_m", "поймал армбар (ты толкнул руками)", "armbar — you pushed with straight arms", null]], "half_bot:0": [["t_guillo", "гильотина на подъёме", "guillotine as you came up", null]], "turtle_bot:0": [["t_rnc", "забрал спину и душит", "took the back and choked", null]]}}, "rno": {"gi": {"back_bot:0": ["t_rnc", "душит сзади (44% сдач ЧМ 2023)", "back choke (44% of subs, 2023 Worlds)"]}, "nogi": {"back_bot:0": ["t_rnc", "душит сзади (RNC — №1 в ADCC 2022)", "rear naked choke (#1 at ADCC 2022)"], "front_bot:1": ["t_guillo", "гильотина", "guillotine"]}}};
+for(const m of ['gi','nogi']){const B=m==='gi'?GI:NG;
+  for(const [id,p] of Object.entries(THR.pos[m]))B[id]=p;
+  Object.assign(VID[m],THR.vid[m]);Object.assign(FX[m],THR.fx[m]);Object.assign(EN[m],THR.en[m]);
+  for(const [k,v] of Object.entries(THR.rno[m])){const [id,i]=k.split(':');B[id].a[+i][4]=[v[0],v[1]];EN[m][k][2]=v[2]}}
+const D={gi:GI,nogi:NG};
+let mode='gi',level='white',lang='ru',P=null;
+const LVL={white:{ru:'белый пояс',en:'white belt'},blue:{ru:'синий и фиолетовый пояса',en:'blue and purple belts'},black:{ru:'коричневый и чёрный пояса',en:'brown and black belts'}};
+const TREES={};
+const build=(m,l)=>{const base=D[m],cfg=LV[m][l],out={};const xo=k=>(THR.xno[m][k]||[]).filter(x=>!x[3]||x[3].includes(l));
+  for(const [id,p] of Object.entries(base))out[id]={...p,a:p.a.map((a,i)=>{const k=id+':'+i;const b=a.slice(0,5);b[5]=k;if(cfg.stat[k])b[2]=cfg.stat[k][0];b[6]=xo(k);return b}).filter(a=>!cfg.del.includes(a[5]))};
+  for(const ad of cfg.add){if(!out[ad.pos])out[ad.pos]={...NEWPOS[m][ad.pos],a:[]};
+    out[ad.pos].a.push([ad.ru,ad.en,ad.st[0],[ad.ok[0],ad.ok[1]],[ad.no[0],ad.no[1]],ad.key,xo(ad.key)]);
+    VID[m][ad.key]=ad.vid;FX[m][ad.key]=ad.fx;EN[m][ad.key]=[ad.st[1],ad.ok[2],ad.no[2],ad.fxen[0],ad.fxen[1],ad.fxen[2]]}
+  return out};
+const SEN={};
+const tree_=()=>{const k=mode+'-'+level;if(!TREES[k]){TREES[k]=build(mode,level);const c=LV[mode][level];SEN[k]={};for(const [kk,v] of Object.entries(c.stat))SEN[k][kk]=v[1]}return TREES[k]};
+
+/* YouTube title and channel for every linked video */
+const VT={
+"JDJYWBbzspQ": [
+"BJJ for Beginners: How To Properly Pull Guard in Brazilian Jiu Jitsu (2020 Tutorial)",
+"Alliance Jiu Jitsu"
+],
+"NDdhgV3N-AQ": [
+"Knee Slice Pass by Youssef Drihmi",
+"Bernardo Faria BJJ Fanatics"
+],
+"e9Z6AKhMyKk": [
+"Double Leg Takedown - BJJ Blue Belt Requirements Technique #1",
+"Eduardo Rocha"
+],
+"RYj2CCqgyxo": [
+"Sprawl (Takedown Defense)",
+"Infinity Martial Arts"
+],
+"HBxQUdLRQ9k": [
+"How to do De Ashi Barai when stepping in Judo / BJJ",
+"Sampson Judo"
+],
+"MF3bij9rMqM": [
+"Arm in Guillotine counter to a double leg",
+"BJJ4Breakfast"
+],
+"kjHubvSXTZE": [
+"BJJ Training: Collar Drag Single",
+"BJJ Fanatics"
+],
+"3B0w4zb51Mk": [
+"How To Break Closed Guard Without Getting Swept",
+"Chewjitsu"
+],
+"BMI1oe0De84": [
+"Technique 3 - Knee Pin Pass",
+"Valhalla Academy"
+],
+"rL6lzwo0W8U": [
+"Half Guard Passing - Basic Under Hook & Cross Face PLUS CONCEPTS",
+"Aaron Benzrihem bjj"
+],
+"mv9RWzQiDVw": [
+"BJJ For Beginners: Transitioning From Side Control to Mount Position Using the Sneaky Knee!",
+"Alliance Jiu Jitsu"
+],
+"bOFdBUif0nA": [
+"BJJ: How To Do A Kimura From Side Control | Evolve University",
+"Evolve Mixed Martial Arts"
+],
+"ZCHtmfwlr9k": [
+"Transition to Back Mount from Mount Position",
+"Soma Academy"
+],
+"8wLWTw8G0c0": [
+"ROGER GRACIE Shows How To Do the Perfect Cross Choke From Mount",
+"Bernardo Faria BJJ Fanatics"
+],
+"1Kfn0FA5hHo": [
+"How to Use Knee On Belly to Force Movement",
+"Stephan Kesting"
+],
+"HIaBux3w-Qg": [
+"Toreando pass with footwork",
+"Toro Bravo Submission Grappling"
+],
+"nnzXF5xntE0": [
+"Arm drag from the closed guard",
+"Atos Jiu-Jitsu HQ"
+],
+"RAtNCivi9bE": [
+"TRIANGLE BASICS FROM BOTTOM",
+"Rick Jorgensen"
+],
+"X5JIZ_gscPI": [
+"Bow & Arrow Choke from Back Control by Casey Milliken",
+"BJJ Fanatics"
+],
+"6W5eTSsM6EY": [
+"BJJ For Beginners: How to Apply an Armbar from Mount Position",
+"Alliance Jiu Jitsu"
+],
+"6ns9XP2BsjQ": [
+"BJJ | Back Take From The Turtle Position",
+"Evolve Mixed Martial Arts"
+],
+"uuyiUxsyywM": [
+"Learn The Perfect Cross Collar Choke From Closed Guard by Henry Akins",
+"Bernardo Faria BJJ Fanatics"
+],
+"KJ5zWkGROM0": [
+"How to Break Posture in Closed Guard",
+"Stephan Kesting"
+],
+"ncWSVEKII9s": [
+"Armbar from Closed Guard",
+"Mauricio Gomes BJJ"
+],
+"55Z5bDrhqws": [
+"Closed Guard - Armbar and Dealing with a Standing Opponent",
+"Absolute MMA St Kilda - Melbourne"
+],
+"y5ng5xBkJmM": [
+"Bridge and Roll Escape by Travis Stevens",
+"BJJ Fanatics"
+],
+"RvVX2kSTd8g": [
+"Brazilian Jiu Jitsu Fundamentals- The Elbow Escape from Mount",
+"Kyuzo Brazilian Jiu Jitsu"
+],
+"GFyuu8sAUtg": [
+"Escape From Side Control Using Frames To Recover Guard",
+"DS Team Jiu Jitsu School"
+],
+"zXM-s4SeA9Y": [
+"Perfect Your Basic Scissor Sweep in Jiu-Jitsu – Essential Technique from Guard",
+"Lineage BJJ"
+],
+"pmt3bxNp5EM": [
+"Hip Bump Sweep To BAIT Kimura by Greg Jackson",
+"BJJ Fanatics"
+],
+"v7kmKKtBIpg": [
+"Side Control Escape - Underhook Go To Your Knees",
+"Mark Mullen Bjj"
+],
+"7KZ9FXvJjU0": [
+"Close Guard Attacks: Hip bump sweep - kimura - guillotine sequence | BJJ for Breakfast",
+"BJJ4Breakfast"
+],
+"2fYsTFjjvRk": [
+"Defending Against The Triangle Choke (2 Options)",
+"JeanJacquesMachado"
+],
+"NxAuPEqK8Ww": [
+"BJJ Basics: Guillotine Choke Escape Inside The Closed Guard",
+"Ante Dzolic"
+],
+"Hto8vSvnry0": [
+"Escaping the turtle position in a fight or BJJ with a stand-up",
+"Ben Egli"
+],
+"pECdTgdqyjc": [
+"Replacing Guard from Turtle",
+"Lincoln Brazilian Jiu-Jitsu Center"
+],
+"h2VYrm85l9A": [
+"BJJ Fundamentals: Back Escape by Stephen Whittier",
+"BJJ Fanatics"
+],
+"SQm69UxzALc": [
+"Closed Guard Armbar Defense.mov",
+"Great Grappling"
+],
+"v-uUEuCEqWI": [
+"How To Escape A Triangle Choke in BJJ - Full Length Instructional",
+"Pure Art BJJ Portsmouth - Brazilian Jiu-Jitsu"
+],
+"fk14h6c1GTY": [
+"Guillotine Choke Defense - Shoulder Pressure Escape from Guard",
+"Utopia Martial Arts"
+],
+"2No7WP3otgI": [
+"Bow & Arrow Choke Defense",
+"Gracie Ohio Jiu-Jitsu Academy"
+],
+"HbYLa6ZmCxg": [
+"Defending the Kimura from Side Mount",
+"Stephan Kesting"
+],
+"iTr1-K7N9S4": [
+"Cross Collar Choke Defense part 2: “Down and Over” from bottom Mount",
+"Six Blades NOVA Emil Takeuchi"
+],
+"O9nAcCVqIJU": [
+"Armbar Escapes - Hitchhiker & Leg Trap",
+"Trifecta BJJ - Class Instructionals"
+],
+"c_Y33XNvMH4": [
+"Rear Naked Choke RNC defense in 4 stages and 2 basic back control escapes.",
+"Pica Pau Jiu Jitsu & Grappling"
+],
+"RnLoCOQAFWQ": [
+"Simple and effective way to defend/escape the kimura from side control",
+"Mastermind Martial Arts"
+],
+"B2bUgWXoRvQ": [
+"MUST Know Hitchhiker Armbar ESCAPE!",
+"TeachMeGrappling Coach Brian"
+],
+"dDnxyexCSCc": [
+"BJJ Beginners Tutorial - Armbar Defence from Closed Guard",
+"Chess Club Jiu-Jitsu"
+],
+"LVc6O8cLux0": [
+"KNEE BAR From OVER UNDER - Bernardo Faria",
+"BJJ Fanatics"
+],
+"R6UYyMKi0oU": [
+"Marcelo Garcia: Escaping Straight Ankle Lock",
+"Marcelo Garcia Jiu-Jitsu"
+],
+"z9c9wJns0CU": [
+"Closed Guard Wrist Lock by Jake Mackenzie",
+"BJJ Fanatics"
+],
+"XZPEtZH9cUU": [
+"Ffion Davies Technique // De La Riva Sweep ❄️",
+"Progress Jiu Jitsu"
+],
+"n596l_pJi-E": [
+"How To Do the Leg Drag Pass, Theory and Practice",
+"Stephan Kesting"
+],
+"lDTHa6GkU4E": [
+"No-gi BJJ Technique: Straight Ankle Lock Defense",
+"Tiger Muay Thai and MMA Training Camp, Phuket, Thailand"
+],
+"GTPzfkqPo8c": [
+"Tripod Sweep by Travis Stevens",
+"BJJ Fanatics"
+],
+"1B_clvKva6Q": [
+"ATTACKING Straight Ankle Lock from \"Ashi Garami\"",
+"James Clingerman"
+],
+"Bm6tVyJuErM": [
+"How To Do A Double Leg Takedown",
+"Straight Blast Gym Atlanta"
+],
+"TtJd4DusuyA": [
+"How To Pull Guard In Nogi (2-On-1 Control)",
+"RVV BJJ"
+],
+"qHTPNwhdBy8": [
+"Snapdown To Front Headlock by Arsen Aleksanyan",
+"FANATIC WRESTLING"
+],
+"PAf2iCezKzY": [
+"Step by Step Guide to Learn The Berimbolo",
+"JonThomasBJJ"
+],
+"mCItPpw82nw": [
+"Front Headlock: 3 Guillotine Variations for No Gi (BJJ/Sub Grappling)",
+"Brian Glick"
+],
+"4QlF2kk1JBY": [
+"25l. Arm In Guillotine Choke | From Butterfly Guard & Double Leg Attempt",
+"Pathfinder Jiu-Jitsu Team"
+],
+"XW5zoTBIhWc": [
+"The Simplest Way to Do the Single Leg (Gi or No Gi)",
+"Stephan Kesting"
+],
+"0eenbWwyjOA": [
+"THE FIRST TAKEDOWN EVERYONE SHOULD LEARN: THE BODY LOCK #bjj #nogijiujitsu #takedowns #wrestling",
+"Kata Jiu Jitsu"
+],
+"Roy3a7ovMn0": [
+"Chasing the Back from Side Control | Bruno Frazatto Jiu-Jitsu",
+"TELARI"
+],
+"oYDe-hrazL8": [
+"REAR NAKED CHOKE John Danaher",
+"BJJ Fanatics"
+],
+"Jfxq7bqE7uU": [
+"Kata gatame/arm triangle choke from half guard",
+"Hellfish Mixed Martial Arts"
+],
+"YEO21xIVZm4": [
+"5 Stages of The Body Lock Pass by Lachlan Giles",
+"BJJ Fanatics"
+],
+"5CrvOQXSxsU": [
+"Side Control To Mount Transition - Tainan Dalpra No Gi BJJ Breakdown",
+"MMA Leech"
+],
+"54fpGBPYMRA": [
+"Front Headlock - Head Under, Grab Hip, Go Behind",
+"Seth Ciasulli"
+],
+"Pc2yhqtRxJA": [
+"How to do a D'arce choke from front headlock",
+"LI MMA"
+],
+"Xyxua5-0Y-c": [
+"Arm Triangle Choke from Mount - By UFC's Anthony Perosh",
+"Submission Radio"
+],
+"9pjdpFCr4UI": [
+"No Gi Triangle Choke From Closed Guard",
+"Chewjitsu"
+],
+"PFXfEBMwV1c": [
+"Half Guard Sweep from the Underhook",
+"RMIT BJJ"
+],
+"XBSMjcF5V-Y": [
+"HOW TO CORRECTLY APPLY THE BODY TRIANGLE!",
+"BTT Portland"
+],
+"yRBifx2FEwA": [
+"Front Headlock Escapes | Preventing Guillotines | Tutorial",
+"Flow Theory Grappling"
+],
+"cXvIyuSMqLM": [
+"The 1st Sweep I Teach Students New to Butterfly Guard (Gi or No Gi)",
+"Chewjitsu"
+],
+"HL1n6tO66_M": [
+"Seated Guard Retention. No Gi and Gi. Opponent Standing and Kneeling.",
+"Pica Pau Jiu Jitsu & Grappling"
+],
+"TUnCBOrU_Ew": [
+"BJJ: Wrestling Up From Guard into a Single Leg with Tony Gracia",
+"Industrial Strength Gym"
+],
+"c6w0TBntCUo": [
+"BJJ Intro 4.4 - Side Control Escape to Half Guard sweep",
+"Absolute MMA"
+],
+"IZ-XbFf2I0w": [
+"How to Escape Back Mount in BJJ | Grip Fighting & 3 Reliable Escapes",
+"Daniel Lewis Jiu Jitsu"
+],
+"k1Ic4eB4G0A": [
+"Heel Hook Defense - Hiding the Heel by Craig Jones",
+"BJJ Fanatics"
+],
+"_S1UEgoaHJY": [
+"Arm Triangle Escapes. (Katagatame) Mounted & Dismounted.",
+"Pica Pau Jiu Jitsu & Grappling"
+],
+"DqoqyOCli0I": [
+"No Gi BJJ: Escaping the Straight Ankle Lock (Beginner)",
+"Kayfabe Jiu-Jitsu"
+],
+"zxjA1GJh5YI": [
+"How to Escape from a Heel Hook",
+"Stephan Kesting"
+],
+"n88po6vgbwI": [
+"No Gi BJJ Back Escape",
+"Maxum Brazilian Jiu Jitsu"
+],
+"ZrpmrE9P1sI": [
+"Brazilian Jiu Jitsu NoGi Fundamentals- Escape the Guillotine",
+"Kyuzo Brazilian Jiu Jitsu"
+],
+"Fx6qjR6a_xE": [
+"3 Arm Triangle Choke Defenses - From Prevention To Late Defense",
+"MMA Leech"
+],
+"g9VeIn85cYU": [
+"Knee Bar Drill by Craig Jones",
+"BJJ Fanatics"
+],
+"Rbuqln4niWM": [
+"Important Outside Ashi Basics",
+"Mads H. BJJ"
+],
+"AwLbQNCHQO4": [
+"Kneebar Entry From Top Half Guard With Dean Lister",
+"Gold BJJ"
+],
+"oeyvy8jJIbA": [
+"Learn Heel Hooks",
+"Absolute MMA St Kilda - Melbourne"
+],
+"8XG84lj9CJo": [
+"Simple Single Leg X Entry With Heel Hook Submission From Seated Butterfly Guard",
+"Isaac Olson"
+]
+};
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const videoCard=id=>{const [t,c]=VT[id];return `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" crossorigin="anonymous" alt="" width="320" height="180" decoding="async" onerror="this.remove()"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#000" fill-opacity=".65"/><path d="M14 11l12 7-12 7z" fill="#fff"/></svg></span><span class="vt"><b lang="en">${esc(t)}</b><small>${esc(c)} · YouTube</small></span></a>`};
+const T={
+ ru:{title:'BJJ Tree',where:'Где вы сейчас?',map:'Карта',set:'Настройки',done:'Готово',ok:'Сработало',no:'Не сработало',feint:'Обман',alt:'Не выходит',video:'Видео',of:'из',prev:'Предыдущий приём',next:'Следующий приём',all:'Все приёмы',again:'Начать с карты',rules:'Правила и статистика',src:'Источники',
+  z:{stand:'Начало',top:'Вы сверху',bot:'Вы снизу, гард',def:'Защита',thr:'Соперник ловит на приём'},
+  seg:{mode:['Формат',{gi:'Gi, в кимоно',nogi:'No-Gi'}],level:['Пояс',{white:'Белый',blue:'Синий, фиолетовый',black:'Коричневый, чёрный'}],lang:['Язык',{ru:'Русский',en:'English'}]},short:{white:'белый',blue:'синий+',black:'коричневый+'}},
+ en:{title:'BJJ Tree',where:'Where are you now?',map:'Map',set:'Settings',done:'Done',ok:'Worked',no:'Failed',feint:'Feint',alt:'If it fails',video:'Video',of:'of',prev:'Previous move',next:'Next move',all:'All moves',again:'Start from the map',rules:'Rules and statistics',src:'Sources',
+  z:{stand:'Start',top:'You are on top',bot:'You are on bottom, guard',def:'Defense',thr:'Opponent attacks a submission'},
+  seg:{mode:['Format',{gi:'Gi',nogi:'No-Gi'}],level:['Belt',{white:'White',blue:'Blue, purple',black:'Brown, black'}],lang:['Language',{ru:'Русский',en:'English'}]},short:{white:'white',blue:'blue+',black:'brown+'}}};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const $=id=>document.getElementById(id),app=$('app'),dlg=$('set');
+const en=()=>lang==='en';
+const posName=p=>en()?p.en:p.ru;
+const actName=a=>en()?a[1]:a[0];
+const stat=a=>{if(!en())return a[2];return SEN[mode+'-'+level][a[5]]||EN[mode][a[5]][0]};
+const tips=k=>en()?EN[mode][k].slice(3,6):FX[mode][k];
+/* Every outcome of a move: one success, then one or more failures */
+const outcomes=a=>[{id:a[3][0],ok:true,text:en()?EN[mode][a[5]][1]:a[3][1]},{id:a[4][0],text:en()?EN[mode][a[5]][2]:a[4][1]},...(a[6]||[]).map(x=>({id:x[0],text:en()?x[2]:x[1]}))];
+const reachable=()=>{const seen=new Set(),q=['stand'];while(q.length){const id=q.pop();if(seen.has(id))continue;seen.add(id);P[id].a.forEach(a=>outcomes(a).forEach(o=>q.push(o.id)))}return seen};
+
+/* path = visited positions with the chosen move; it lives in history.state, so system Back works */
+let path=[],listOpen=false;
+const clean=p=>{const out=[];for(const s of p){if(!P[s.id])break;out.push({id:s.id,i:Math.min(s.i,Math.max(0,P[s.id].a.length-1))})}return out};
+const push=p=>{path=p;listOpen=false;history.pushState({path},'');show()};
+const save=()=>history.replaceState({path},'',location.pathname);
+
+const bar=left=>{const L=T[lang];return `<div class="bar">${left}<div class="r">${path.length>1?`<button type="button" class="chip" data-do="map">${L.map}</button>`:''}<button type="button" class="chip" data-do="set" aria-label="${L.set}: ${mode==='gi'?'Gi':'No-Gi'}, ${L.short[level]}">${mode==='gi'?'Gi':'No-Gi'} · ${L.short[level]}</button></div></div>`};
+const ORDER=['back_top','mount_top','mount_elbows','side_top','front_top','half_top','turtle_top','open_top','guard_top','cg_bot','cg_nogi','seated_bot','cg_broken','one_arm','posted','cg_upright','open_bot','ashi','front_bot','turtle_bot','half_bot','side_bot','mount_bot','back_bot'];
+const BIG=['back_top','mount_top','stand','cg_bot','cg_nogi'];
+const ICON={top:'<path d="M13 21V6M6 12l7-7 7 7"/>',stand:'<circle cx="13" cy="13" r="5" fill="currentColor"/>',bot:'<path d="M13 5v15M6 14l7 7 7-7"/>',def:'<path d="M13 4l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V7z"/>',thr:'<path d="M13 4l10 18H3zM13 11v5M13 18.5v.5"/>'};
+/* Zones go from best to worst for you, top to bottom */
+const mapView=()=>{const L=T[lang],r=reachable(),at=id=>{const i=ORDER.indexOf(id);return i<0?99:i};
+  return `<header class="hd">${bar(`<span class="brand"><img src="icon-192.png" alt="">BJJ Tree</span>`)}<h1 tabindex="-1">${L.where}</h1></header>`+Object.keys(ICON).map(z=>{const ids=Object.keys(P).filter(id=>P[id].g===z&&r.has(id)&&id!=='t_heel2').sort((a,b)=>at(a)-at(b));
+    return `<section class="band b-${z}"><h2><svg viewBox="0 0 26 26" aria-hidden="true">${ICON[z]}</svg>${L.z[z]}</h2><div class="ps">${ids.map(id=>`<button type="button" class="p${BIG.includes(id)?' big':''}" data-start="${id}">${posName(P[id])}</button>`).join('')}</div></section>`}).join('')};
+const backBtn=()=>`<button type="button" class="back" data-do="back"><span>‹ ${path.length>1?posName(P[path[path.length-2].id]):T[lang].map}</span></button>`;
+const endView=(cur,p)=>bar(backBtn())+`<div class="pos g-${p.g}"><h1 tabindex="-1">${posName(p)}</h1></div>
+  <ol class="trail">${path.slice(0,-1).map(s=>`<li><b>${posName(P[s.id])}</b><span>${actName(P[s.id].a[s.i])}</span></li>`).join('')}</ol>
+  <button type="button" class="main" data-do="map">${T[lang].again}</button>`;
+const forkView=()=>{const L=T[lang],cur=path[path.length-1],p=P[cur.id];
+  if(!p.a.length)return endView(cur,p);
+  const a=p.a[cur.i],n=p.a.length,k=a[5],t=tips(k)||[],os=outcomes(a);
+  const out=(o)=>`<button type="button" class="out${o.ok?' ok':''}" data-go="${o.id}"><small>${o.ok?'✓ '+L.ok:'✕ '+L.no}</small><span>${o.text}</span><b>${o.id===cur.id?'↺ ':''}${posName(P[o.id])}</b></button>`;
+  return bar(backBtn())+`<div class="stn b-${p.g}"><h1 tabindex="-1">${posName(p)}</h1>${en()?'':`<p>${p.en}</p>`}</div>
+  <section class="lane" id="move">${n>1?`<div class="nav"><button type="button" class="ar" data-step="-1" aria-label="${L.prev}">‹</button><button type="button" data-do="list" aria-expanded="${listOpen}">${cur.i+1} ${L.of} ${n} · ${L.all}</button><button type="button" class="ar" data-step="1" aria-label="${L.next}">›</button></div>`:''}
+  ${listOpen?`<div class="list">${p.a.map((x,i)=>`<button type="button" data-pick="${i}"${i===cur.i?' aria-current="true"':''}>${actName(x)}</button>`).join('')}</div>`:`<div aria-live="polite"><h2>${actName(a)}</h2><p>${en()?'':`<i>${a[1]}</i><br>`}${stat(a)}</p></div>`}</section>
+  ${listOpen?'':`<div class="wire"></div>
+  <div class="fork"><div class="col">${os.filter(o=>o.ok).map(out).join('')}</div><div class="col">${os.filter(o=>!o.ok).map(out).join('')}</div></div>
+  <dl class="tips">${t[0]?`<dt>${L.feint}</dt><dd>${t[0]} → <b>${t[1]}</b></dd>`:''}${t[2]?`<dt>${L.alt}</dt><dd>${t[2]}</dd>`:''}</dl>
+  ${VID[mode][k]?`<h3 class="vh">${L.video}</h3>${videoCard(VID[mode][k])}`:''}`}`};
+const render=()=>{document.body.classList.toggle('m',!path.length);app.innerHTML=path.length?forkView():mapView()};
+const show=()=>{render();scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})};
+const step=d=>{const c=path[path.length-1],n=P[c.id].a.length;if(n<2)return;c.i=(c.i+d+n)%n;listOpen=false;save();render()};
+
+const apply=()=>{const L=T[lang];P=tree_();path=clean(path);save();store.set('bjj-set',mode+'-'+level+'-'+lang);
+  document.documentElement.lang=lang;document.title=L.title;
+  $('set-h').textContent=L.set;$('done').textContent=L.done;$('rules-h').textContent=L.rules;$('src-h').textContent=L.src;
+  const now={mode,level,lang};
+  $('segs').innerHTML=Object.entries(L.seg).map(([k,[name,opts]])=>`<h3 class="zone">${name}</h3><div class="seg" role="group" aria-label="${name}">${Object.entries(opts).map(([v,t])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${now[k]===v}">${t}</button>`).join('')}</div>`).join('');
+  $('rules').innerHTML=RULES[mode][level][lang].map(t=>`<li>${t}</li>`).join('');
+  document.querySelectorAll('.src').forEach(f=>f.hidden=!(f.dataset.m===mode&&f.dataset.l===lang));
+  render()};
+
+/* The chosen card grows into the next position */
+const morph=(b,f)=>{if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return f();
+  const s=app.querySelector('.stn');if(s)s.style.viewTransitionName='none';b.style.viewTransitionName='pos';document.startViewTransition(f)};
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.start)morph(b,()=>push([{id:d.start,i:0}]));
+  else if(d.go){const next=[...path.map(s=>({...s})),{id:d.go,i:0}];morph(b,()=>push(next))}
+  else if(d.step){step(+d.step);app.querySelector(`[data-step="${d.step}"]`).focus({preventScroll:true})}
+  else if(d.pick){path[path.length-1].i=+d.pick;listOpen=false;save();render();app.querySelector('[data-do=list]').focus({preventScroll:true})}
+  else if(d.do==='list'){listOpen=!listOpen;render();app.querySelector('[data-do=list]').focus({preventScroll:true})}
+  else if(d.do==='back')history.back();
+  else if(d.do==='map')push([]);
+  else if(d.do==='set')dlg.showModal()});
+/* Swipe between moves; skip the screen edge, which iOS uses for Back */
+let sw=null;
+app.addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.touches.length===1&&t.clientX>30&&e.target.closest('#move')&&!listOpen?[t.clientX,t.clientY]:null},{passive:true});
+app.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],x=t.clientX-sw[0],y=t.clientY-sw[1];sw=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y))step(x<0?1:-1)},{passive:true});
+$('segs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset;
+  if(k==='mode')mode=v;else if(k==='level')level=v;else lang=v;apply();$('segs').querySelector(`[data-k=${k}][data-v=${v}]`).focus()});
+$('done').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+addEventListener('popstate',e=>{path=clean((e.state&&e.state.path)||[]);listOpen=false;show()});
+
+const start=(location.hash.slice(1)||store.get('bjj-set')||'').replace('#','').split('-');
+mode=start.includes('nogi')?'nogi':'gi';level=['white','blue','black'].find(x=>start.includes(x))||'white';lang=start.includes('en')?'en':'ru';
+path=(history.state&&history.state.path)||[];
+apply();
+}
+</script>
+<script>
+if('serviceWorker' in navigator){
+  const had=navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
