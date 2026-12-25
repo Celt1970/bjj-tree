@@ -98,7 +98,7 @@ dialog h2{margin:0;font-size:20px}
 dialog details{border-top:1px solid var(--ln);margin-top:16px}
 dialog summary{min-height:48px;padding:13px 0;font-weight:600;cursor:pointer}
 dialog ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
-.src{font-size:15px}.src h2{font-size:15px;margin:12px 0 4px}.src a{color:inherit}
+.src-by{margin:0 0 12px;font-size:15px}.src-by a{color:inherit}.src{font-size:15px}.src h2{font-size:15px;margin:12px 0 4px}.src a{color:inherit}
 </style>
 </head>
 <body>
@@ -108,6 +108,7 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
   <div id="segs"></div>
   <details><summary id="rules-h"></summary><ul id="rules"></ul></details>
   <details><summary id="src-h"></summary>
+<p class="src-by"><span id="by"></span> <a href="https://claude.ai/artifact/WbnHc9yk2TVb6dCcPKZ28u" target="_blank" rel="noopener">Ara Amiragian</a></p>
 <div class="src" data-m="nogi" data-l="ru" hidden>
   <div>
     <h2>Откуда цифры No-Gi</h2>
@@ -787,10 +788,10 @@ const VT={
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const videoCard=id=>{const [t,c]=VT[id];return `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" crossorigin="anonymous" alt="" width="320" height="180" decoding="async" onerror="this.remove()"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#000" fill-opacity=".65"/><path d="M14 11l12 7-12 7z" fill="#fff"/></svg></span><span class="vt"><b lang="en">${esc(t)}</b><small>${esc(c)} · YouTube</small></span></a>`};
 const T={
- ru:{title:'BJJ Tree',where:'Где вы сейчас?',map:'Карта',set:'Настройки',done:'Готово',ok:'Сработало',no:'Не сработало',feint:'Обман',alt:'Не выходит',video:'Видео',of:'из',prev:'Предыдущий приём',next:'Следующий приём',all:'Все приёмы',again:'Начать с карты',rules:'Правила и статистика',src:'Источники',
+ ru:{title:'BJJ Tree',where:'Где вы сейчас?',map:'Карта',set:'Настройки',done:'Готово',ok:'Сработало',no:'Не сработало',feint:'Обман',alt:'Не выходит',video:'Видео',of:'из',prev:'Предыдущий приём',next:'Следующий приём',all:'Все приёмы',again:'Начать с карты',rules:'Правила и статистика',src:'Источники',by:'Автор исходного дерева решений:',
   z:{stand:'Начало',top:'Вы сверху',bot:'Вы снизу, гард',def:'Защита',thr:'Соперник ловит на приём'},
   seg:{mode:['Формат',{gi:'Gi, в кимоно',nogi:'No-Gi'}],level:['Пояс',{white:'Белый',blue:'Синий, фиолетовый',black:'Коричневый, чёрный'}],lang:['Язык',{ru:'Русский',en:'English'}]},short:{white:'белый',blue:'синий+',black:'коричневый+'}},
- en:{title:'BJJ Tree',where:'Where are you now?',map:'Map',set:'Settings',done:'Done',ok:'Worked',no:'Failed',feint:'Feint',alt:'If it fails',video:'Video',of:'of',prev:'Previous move',next:'Next move',all:'All moves',again:'Start from the map',rules:'Rules and statistics',src:'Sources',
+ en:{title:'BJJ Tree',where:'Where are you now?',map:'Map',set:'Settings',done:'Done',ok:'Worked',no:'Failed',feint:'Feint',alt:'If it fails',video:'Video',of:'of',prev:'Previous move',next:'Next move',all:'All moves',again:'Start from the map',rules:'Rules and statistics',src:'Sources',by:'Original decision tree by',
   z:{stand:'Start',top:'You are on top',bot:'You are on bottom, guard',def:'Defense',thr:'Opponent attacks a submission'},
   seg:{mode:['Format',{gi:'Gi',nogi:'No-Gi'}],level:['Belt',{white:'White',blue:'Blue, purple',black:'Brown, black'}],lang:['Language',{ru:'Русский',en:'English'}]},short:{white:'white',blue:'blue+',black:'brown+'}}};
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -839,7 +840,7 @@ const step=d=>{const c=path[path.length-1],n=P[c.id].a.length;if(n<2)return;c.i=
 
 const apply=()=>{const L=T[lang];P=tree_();path=clean(path);save();store.set('bjj-set',mode+'-'+level+'-'+lang);
   document.documentElement.lang=lang;document.title=L.title;
-  $('set-h').textContent=L.set;$('done').textContent=L.done;$('rules-h').textContent=L.rules;$('src-h').textContent=L.src;
+  $('set-h').textContent=L.set;$('done').textContent=L.done;$('rules-h').textContent=L.rules;$('src-h').textContent=L.src;$('by').textContent=L.by;
   const now={mode,level,lang};
   $('segs').innerHTML=Object.entries(L.seg).map(([k,[name,opts]])=>`<h3 class="zone">${name}</h3><div class="seg" role="group" aria-label="${name}">${Object.entries(opts).map(([v,t])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${now[k]===v}">${t}</button>`).join('')}</div>`).join('');
   $('rules').innerHTML=RULES[mode][level][lang].map(t=>`<li>${t}</li>`).join('');
