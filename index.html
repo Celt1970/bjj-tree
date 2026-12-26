@@ -49,6 +49,15 @@ h1{font-size:28px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01e
 .stn{position:relative;background:var(--head);color:#f7f7f4;border-radius:22px;padding:18px 16px 18px 60px}
 .stn h1{font-size:27px;overflow-wrap:break-word}.stn p{margin:2px 0 0;color:#c9c9c2}
 .stn:before{content:"";position:absolute;left:18px;top:24px;width:20px;height:20px;border-radius:50%;border:3px solid #f7f7f4;background:var(--l,#14805d)}
+.stn.pic{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 12px 12px 16px}
+.stn.pic:before{content:none}.stn.pic>div{flex:1 1 130px}.stn.pic h1{font-size:22px}.stn.pic p{font-size:14px}
+.pose{flex:none;width:164px;border-radius:14px;overflow:hidden;background:#f7f7f4}
+.pose img,#pic img{display:block;width:100%;height:auto;aspect-ratio:4/3}
+#pic img{border-radius:14px;background:#f7f7f4}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:8px 0;font-size:13px;color:var(--mute)}
+.key span{display:flex;align-items:center;gap:6px}
+.key span:before{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid #161615;background:#14805d}.key span+span:before{background:#e6e3d8}
+@media(prefers-color-scheme:dark){.key span:before{border-color:#8b8b84}}
 .lane{position:relative;padding:8px 0 14px 60px}
 .lane:before,.wire:before{content:"";position:absolute;left:26.5px;width:3px;top:0;bottom:0;background:var(--ok-l)}
 .nav{display:flex;align-items:center;justify-content:space-between;margin-left:-14px}
@@ -103,6 +112,11 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
 </head>
 <body>
 <div class="app" id="app"></div>
+<dialog id="pic" aria-labelledby="pic-h">
+  <div class="bar"><h2 id="pic-h"></h2><button type="button" class="chip" id="pic-x"></button></div>
+  <img id="pic-i" alt="" width="960" height="720">
+  <div class="key" id="pic-k"></div>
+</dialog>
 <dialog id="set" aria-labelledby="set-h">
   <div class="bar"><h2 id="set-h"></h2><button type="button" class="chip" id="done"></button></div>
   <div id="segs"></div>
@@ -788,14 +802,14 @@ const VT={
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const videoCard=id=>{const [t,c]=VT[id];return `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" crossorigin="anonymous" alt="" width="320" height="180" decoding="async" onerror="this.remove()"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#000" fill-opacity=".65"/><path d="M14 11l12 7-12 7z" fill="#fff"/></svg></span><span class="vt"><b lang="en">${esc(t)}</b><small>${esc(c)} · YouTube</small></span></a>`};
 const T={
- ru:{title:'BJJ Tree',where:'Где вы сейчас?',map:'Карта',set:'Настройки',done:'Готово',ok:'Сработало',no:'Не сработало',feint:'Обман',alt:'Не выходит',video:'Видео',of:'из',prev:'Предыдущий приём',next:'Следующий приём',all:'Все приёмы',again:'Начать с карты',rules:'Правила и статистика',src:'Источники',by:'Автор исходного дерева решений:',
+ ru:{title:'BJJ Tree',where:'Где вы сейчас?',map:'Карта',set:'Настройки',done:'Готово',ok:'Сработало',no:'Не сработало',feint:'Обман',alt:'Не выходит',video:'Видео',of:'из',prev:'Предыдущий приём',next:'Следующий приём',all:'Все приёмы',again:'Начать с карты',zoom:'Увеличить рисунок',me:'зелёный – вы',him:'светлый – соперник',rules:'Правила и статистика',src:'Источники',by:'Автор исходного дерева решений:',
   z:{stand:'Начало',top:'Вы сверху',bot:'Вы снизу, гард',def:'Защита',thr:'Соперник ловит на приём'},
   seg:{mode:['Формат',{gi:'Gi, в кимоно',nogi:'No-Gi'}],level:['Пояс',{white:'Белый',blue:'Синий, фиолетовый',black:'Коричневый, чёрный'}],lang:['Язык',{ru:'Русский',en:'English'}]},short:{white:'белый',blue:'синий+',black:'коричневый+'}},
- en:{title:'BJJ Tree',where:'Where are you now?',map:'Map',set:'Settings',done:'Done',ok:'Worked',no:'Failed',feint:'Feint',alt:'If it fails',video:'Video',of:'of',prev:'Previous move',next:'Next move',all:'All moves',again:'Start from the map',rules:'Rules and statistics',src:'Sources',by:'Original decision tree by',
+ en:{title:'BJJ Tree',where:'Where are you now?',map:'Map',set:'Settings',done:'Done',ok:'Worked',no:'Failed',feint:'Feint',alt:'If it fails',video:'Video',of:'of',prev:'Previous move',next:'Next move',all:'All moves',again:'Start from the map',zoom:'Enlarge drawing',me:'green – you',him:'light – opponent',rules:'Rules and statistics',src:'Sources',by:'Original decision tree by',
   z:{stand:'Start',top:'You are on top',bot:'You are on bottom, guard',def:'Defense',thr:'Opponent attacks a submission'},
   seg:{mode:['Format',{gi:'Gi',nogi:'No-Gi'}],level:['Belt',{white:'White',blue:'Blue, purple',black:'Brown, black'}],lang:['Language',{ru:'Русский',en:'English'}]},short:{white:'white',blue:'blue+',black:'brown+'}}};
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const $=id=>document.getElementById(id),app=$('app'),dlg=$('set');
+const $=id=>document.getElementById(id),app=$('app'),dlg=$('set'),pic=$('pic');
 const en=()=>lang==='en';
 const posName=p=>en()?p.en:p.ru;
 const actName=a=>en()?a[1]:a[0];
@@ -819,6 +833,10 @@ const ICON={top:'<path d="M13 21V6M6 12l7-7 7 7"/>',stand:'<circle cx="13" cy="1
 const mapView=()=>{const L=T[lang],r=reachable(),at=id=>{const i=ORDER.indexOf(id);return i<0?99:i};
   return `<header class="hd">${bar(`<span class="brand"><img src="icon-192.png" alt="">BJJ Tree</span>`)}<h1 tabindex="-1">${L.where}</h1></header>`+Object.keys(ICON).map(z=>{const ids=Object.keys(P).filter(id=>P[id].g===z&&r.has(id)&&id!=='t_heel2').sort((a,b)=>at(a)-at(b));
     return `<section class="band b-${z}"><h2><svg viewBox="0 0 26 26" aria-hidden="true">${ICON[z]}</svg>${L.z[z]}</h2><div class="ps">${ids.map(id=>`<button type="button" class="p${BIG.includes(id)?' big':''}" data-start="${id}">${posName(P[id])}</button>`).join('')}</div></section>`}).join('')};
+/* Drawings: a position uses poses/<id>.webp unless listed here. In "-swap" files the gi colors are exchanged, so green is always you */
+const POSE={cg_bot:'closed',cg_nogi:'closed',guard_top:'closed-swap',open_bot:'open',open_top:'open-swap',seated_bot:'seated',half_top:'half',half_bot:'half-swap',side_top:'side',side_bot:'side-swap',mount_top:'mount',mount_bot:'mount-swap',back_top:'back',back_bot:'back-swap',turtle_top:'turtle',turtle_bot:'turtle-swap',front_top:'front',front_bot:'front-swap'};
+const poseSrc=id=>`poses/${POSE[id]||id}.webp`;
+const key=()=>`<span>${T[lang].me}</span><span>${T[lang].him}</span>`;
 const backBtn=()=>`<button type="button" class="back" data-do="back"><span>‹ ${path.length>1?posName(P[path[path.length-2].id]):T[lang].map}</span></button>`;
 const endView=(cur,p)=>bar(backBtn())+`<div class="pos g-${p.g}"><h1 tabindex="-1">${posName(p)}</h1></div>
   <ol class="trail">${path.slice(0,-1).map(s=>`<li><b>${posName(P[s.id])}</b><span>${actName(P[s.id].a[s.i])}</span></li>`).join('')}</ol>
@@ -827,7 +845,8 @@ const forkView=()=>{const L=T[lang],cur=path[path.length-1],p=P[cur.id];
   if(!p.a.length)return endView(cur,p);
   const a=p.a[cur.i],n=p.a.length,k=a[5],t=tips(k)||[],os=outcomes(a);
   const out=(o)=>`<button type="button" class="out${o.ok?' ok':''}" data-go="${o.id}"><small>${o.ok?'✓ '+L.ok:'✕ '+L.no}</small><span>${o.text}</span><b>${o.id===cur.id?'↺ ':''}${posName(P[o.id])}</b></button>`;
-  return bar(backBtn())+`<div class="stn b-${p.g}"><h1 tabindex="-1">${posName(p)}</h1>${en()?'':`<p>${p.en}</p>`}</div>
+  return bar(backBtn())+`<div class="stn pic b-${p.g}"><div><h1 tabindex="-1">${posName(p)}</h1>${en()?'':`<p>${p.en}</p>`}</div><button type="button" class="pose" data-do="pose" aria-label="${L.zoom}"><img src="${poseSrc(cur.id)}" alt="" width="960" height="720" decoding="sync"></button></div>
+  <div class="key">${key()}</div>
   <section class="lane" id="move">${n>1?`<div class="nav"><button type="button" class="ar" data-step="-1" aria-label="${L.prev}">‹</button><button type="button" data-do="list" aria-expanded="${listOpen}">${cur.i+1} ${L.of} ${n} · ${L.all}</button><button type="button" class="ar" data-step="1" aria-label="${L.next}">›</button></div>`:''}
   ${listOpen?`<div class="list">${p.a.map((x,i)=>`<button type="button" data-pick="${i}"${i===cur.i?' aria-current="true"':''}>${actName(x)}</button>`).join('')}</div>`:`<div aria-live="polite"><h2>${actName(a)}</h2><p>${en()?'':`<i>${a[1]}</i><br>`}${stat(a)}</p></div>`}</section>
   ${listOpen?'':`<div class="wire"></div>
@@ -858,6 +877,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if(d.do==='list'){listOpen=!listOpen;render();app.querySelector('[data-do=list]').focus({preventScroll:true})}
   else if(d.do==='back')history.back();
   else if(d.do==='map')push([]);
+  else if(d.do==='pose'){const id=path[path.length-1].id;$('pic-h').textContent=posName(P[id]);$('pic-x').textContent=T[lang].done;$('pic-i').src=poseSrc(id);$('pic-k').innerHTML=key();pic.showModal()}
   else if(d.do==='set')dlg.showModal()});
 /* Swipe between moves; skip the screen edge, which iOS uses for Back */
 let sw=null;
@@ -867,7 +887,9 @@ $('segs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!
   if(k==='mode')mode=v;else if(k==='level')level=v;else lang=v;apply();$('segs').querySelector(`[data-k=${k}][data-v=${v}]`).focus()});
 $('done').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-addEventListener('popstate',e=>{path=clean((e.state&&e.state.path)||[]);listOpen=false;show()});
+$('pic-x').addEventListener('click',()=>pic.close());
+pic.addEventListener('click',e=>{if(e.target===pic||e.target.id==='pic-i')pic.close()});
+addEventListener('popstate',e=>{pic.close();path=clean((e.state&&e.state.path)||[]);listOpen=false;show()});
 
 const start=(location.hash.slice(1)||store.get('bjj-set')||'').replace('#','').split('-');
 mode=start.includes('nogi')?'nogi':'gi';level=['white','blue','black'].find(x=>start.includes(x))||'white';lang=start.includes('en')?'en':'ru';
